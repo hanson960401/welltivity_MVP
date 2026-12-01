@@ -1,580 +1,960 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welltivity 3分鐘多巴胺微健康生態系 - 互動 MVP</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .phone-mockup {
-            width: 375px;
-            height: 760px;
-            border: 12px solid #0f172a;
-            border-radius: 48px;
-            background: #f8fafc;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 2px #334155;
-            display: flex;
-            flex-direction: column;
-        }
-        .phone-notch {
-            width: 130px;
-            height: 24px;
-            background: #0f172a;
-            border-bottom-left-radius: 16px;
-            border-bottom-right-radius: 16px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 30;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes shake {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(-8deg) scale(1.08); }
-            75% { transform: rotate(8deg) scale(1.08); }
-        }
-        .animate-box { animation: shake 0.8s infinite ease-in-out; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welltivity｜3分鐘微健康商城</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Noto Sans TC',sans-serif;background:#f6f7f9;color:#0f172a}
+  .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.08)}}
+  .animate-box{animation:shake .8s infinite ease-in-out}
+  @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .pop{animation:pop .35s}
+  .mirror{transform:scaleX(-1)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px}
+  .card-hover{transition:.2s}.card-hover:hover{box-shadow:0 10px 30px -12px rgba(15,23,42,.25);transform:translateY(-2px)}
+  .nav-on{color:#059669;border-bottom-color:#059669}
+  .chip-on{background:#0f172a;color:#fff;border-color:#0f172a}
+  #cart-drawer{transition:transform .25s}
+</style>
 </head>
 <body>
 
-    <!-- 頂部簡報控制列 (方便切換與重置 Demo) -->
-    <div class="mb-4 flex flex-wrap items-center gap-2 bg-slate-800/90 backdrop-blur border border-slate-700 text-white px-4 py-2 rounded-full shadow-lg text-xs">
-        <span class="font-black text-emerald-400 mr-1">🟢 互動式 MVP 原型：</span>
-        <button onclick="switchTab('home')" class="hover:bg-slate-700 px-2.5 py-1 rounded-full transition">① 情境首頁</button>
-        <button onclick="switchTab('player')" class="hover:bg-slate-700 px-2.5 py-1 rounded-full transition">② 3分鐘短影音</button>
-        <button onclick="switchTab('squad')" class="hover:bg-slate-700 px-2.5 py-1 rounded-full transition">③ 連坐與炫耀卡</button>
-        <button onclick="switchTab('mall')" class="hover:bg-slate-700 px-2.5 py-1 rounded-full transition">④ W幣跨界商城</button>
-        <button onclick="resetDemo()" class="bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 px-2.5 py-1 rounded-full ml-2">🔄 重置狀態</button>
+<!-- 公告列 -->
+<div class="bg-slate-900 text-white text-xs text-center py-2 px-3">
+  🎁 今日完成 3 個微任務，小隊全員達標再領 <b class="text-amber-300">+200 W</b>　｜　🔒 相機影像只在你的裝置運算，不會上傳
+</div>
+
+<!-- 頁首 -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+    <button onclick="switchTab('home')" class="flex items-center gap-2 shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center font-black">W</span>
+      <span class="font-black text-lg tracking-tight">Welltivity</span>
+    </button>
+    <div class="flex-1 max-w-xl relative hidden md:block">
+      <input id="g-search" onkeydown="if(event.key==='Enter')doSearch()" placeholder="搜尋 W幣好物：無糖茶、雞胸肉、瑜珈墊…" class="w-full bg-slate-100 rounded-full pl-4 pr-12 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400">
+      <button onclick="doSearch()" aria-label="搜尋" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-emerald-600 text-white w-8 h-8 rounded-full text-sm">🔍</button>
     </div>
-
-    <!-- ================= 手機外框開始 ================= -->
-    <div class="phone-mockup">
-        <div class="phone-notch"></div>
-
-        <!-- 頂部通知 Toast (浮動提示) -->
-        <div id="toast" class="hidden absolute top-9 left-4 right-4 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl z-50 flex items-center justify-between border border-emerald-500/40 transition-all">
-            <span id="toast-msg">提示訊息</span>
-        </div>
-
-        <!-- 頂部使用者固定狀態列 -->
-        <div class="px-4 pt-2 pb-2 bg-white border-b border-slate-100 flex justify-between items-center z-20">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-base shadow-sm">👧</div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-black text-slate-800 text-xs">林姿婷</span>
-                        <span id="user-lv" class="bg-indigo-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded">Lv.5</span>
-                    </div>
-                    <div id="user-title" class="text-[10px] text-slate-500 font-medium">亞健康職場新鮮人</div>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <div class="bg-orange-50 border border-orange-200 text-orange-600 px-2 py-1 rounded-full text-[11px] font-black flex items-center gap-0.5">
-                    🔥 <span id="streak-count">7</span>天
-                </div>
-                <div class="bg-amber-50 border border-amber-200 text-amber-600 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1 shadow-sm">
-                    🪙 <span id="w-coins">450</span> W
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= 主內容滾動區 ================= -->
-        <div class="flex-1 overflow-y-auto no-scrollbar relative bg-slate-50">
-
-            <!-- 【Tab 1: 智慧情境首頁】 -->
-            <div id="tab-home" class="p-4 space-y-3.5">
-                <!-- 穿戴裝置情境橫幅 -->
-                <div id="alert-banner" class="bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg animate-bounce">⌚</span>
-                        <div>
-                            <div class="text-xs font-black text-rose-700">15:00 辦公室久坐警報！</div>
-                            <div class="text-[10px] text-rose-600">已連續久坐 120 分鐘，隊友正在等你達標！</div>
-                        </div>
-                    </div>
-                    <button onclick="startWorkout()" class="bg-rose-600 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow">立即解救</button>
-                </div>
-
-                <!-- Avatar 互動養成卡片 -->
-                <div class="bg-gradient-to-b from-indigo-50 via-white to-emerald-50 rounded-2xl p-4 text-center border border-indigo-100 shadow-sm relative">
-                    <div class="flex justify-between items-center mb-1">
-                        <span id="avatar-badge" class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">狀態：肩頸石化中 🪨</span>
-                        <span class="text-[10px] text-indigo-600 font-bold">點擊角色互動 💬</span>
-                    </div>
-                    <div onclick="pokeAvatar()" class="cursor-pointer py-2 transition transform active:scale-95 select-none">
-                        <div id="avatar-emoji" class="text-6xl filter grayscale-[40%] transition-all duration-500">🧘🏻‍♀️</div>
-                    </div>
-                    <p id="avatar-speech" class="font-black text-slate-800 text-xs mt-1">「肩頸快石化啦！動 3 分鐘幫我解封印～」</p>
-                    
-                    <!-- 活力值進度條 -->
-                    <div class="mt-3 text-left">
-                        <div class="flex justify-between text-[10px] font-bold mb-1">
-                            <span class="text-emerald-700">⚡ 今日多巴胺活力值</span>
-                            <span id="vitality-text" class="text-emerald-600">80% (再1次微任務解鎖盲盒)</span>
-                        </div>
-                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                            <div id="vitality-bar" class="bg-emerald-500 h-full w-4/5 transition-all duration-500"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 24H 碎片時間微健康任務 -->
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center px-1">
-                        <span class="font-black text-slate-700 text-xs">⚡ 24H 黃金干預微任務 (免換裝)</span>
-                        <span class="text-[10px] text-slate-400">依時空自動推薦</span>
-                    </div>
-
-                    <!-- 任務 1：早 -->
-                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center opacity-75">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xl">🚇</span>
-                            <div>
-                                <div class="font-bold text-slate-700 text-xs line-through">08:30 捷運站立核心微收緊</div>
-                                <div class="text-[10px] text-slate-400">通勤中・3 分鐘・已完成</div>
-                            </div>
-                        </div>
-                        <span class="bg-emerald-100 text-emerald-700 font-black px-2 py-1 rounded-lg text-[10px]">✓ +15 W</span>
-                    </div>
-
-                    <!-- 任務 2：午 (主推) -->
-                    <div id="main-task-card" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-3 rounded-2xl shadow-md flex justify-between items-center transform transition hover:scale-[1.01]">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-2xl">💻</span>
-                            <div>
-                                <div class="flex items-center gap-1">
-                                    <span class="bg-amber-400 text-slate-900 text-[9px] font-black px-1.5 py-0.2 rounded">現在推薦</span>
-                                    <span class="font-black text-xs">15:00 辦公桌肩頸解封印</span>
-                                </div>
-                                <div class="text-[10px] text-emerald-100 mt-0.5">免換裝・坐姿靜音・3 分鐘領驚喜盲盒</div>
-                            </div>
-                        </div>
-                        <button id="main-task-btn" onclick="startWorkout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-2 rounded-xl text-xs shadow">
-                            GO ▸
-                        </button>
-                    </div>
-
-                    <!-- 任務 3：晚 -->
-                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xl">🌙</span>
-                            <div>
-                                <div class="font-bold text-slate-700 text-xs">23:30 5坪套房睡前助眠伸展</div>
-                                <div class="text-[10px] text-slate-500">床上可做・3 分鐘・改善熬夜失眠</div>
-                            </div>
-                        </div>
-                        <button onclick="startWorkout()" class="bg-slate-100 hover:bg-slate-200 text-amber-600 font-black px-2.5 py-1 rounded-lg text-[10px]">+15 W ▸</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 【Tab 2: 3分鐘直式短影音跟練 + 盲盒開箱】 -->
-            <div id="tab-player" class="hidden h-full bg-slate-900 text-white p-4 flex flex-col justify-between relative">
-                <!-- 頂部計時與 AI 狀態 -->
-                <div class="flex justify-between items-center z-10">
-                    <div class="bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-full text-xs flex items-center gap-1 shadow">
-                        ⏱️ 倒數 <span id="timer-display">00:15</span> / 03:00
-                    </div>
-                    <div class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                        🤖 AI 骨架偵測：<span class="text-emerald-300 font-black">Perfect!</span>
-                    </div>
-                </div>
-
-                <!-- 模擬直式短影音畫面 -->
-                <div class="my-3 flex-1 bg-gradient-to-b from-slate-800 to-slate-950 rounded-2xl border border-slate-700 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                    <div class="absolute top-3 left-3 bg-white/10 px-2.5 py-1 rounded-full text-[10px] text-slate-300">
-                        🏷️ #辦公桌免換裝 #肩頸解封印
-                    </div>
-                    <div class="text-7xl my-4 animate-bounce">🙆🏻‍♀️✨</div>
-                    <div class="bg-black/50 backdrop-blur px-4 py-2.5 rounded-xl border border-white/10 text-center">
-                        <p id="coach-tip" class="text-sm font-black text-emerald-300">「雙手後扣，肩胛骨向後夾緊停留 5 秒」</p>
-                        <p class="text-[11px] text-slate-300 mt-1">深呼吸，感受長期打字的斜方肌正在放鬆～</p>
-                    </div>
-                    <div class="absolute bottom-3 right-3 text-[11px] text-amber-300 font-bold bg-black/40 px-2.5 py-1 rounded-full">
-                        👥 目前有 128 位 Z 世代正在同步伸展
-                    </div>
-                </div>
-
-                <!-- 底部控制按鈕 (含 Demo 快速通關) -->
-                <div class="space-y-2 z-10">
-                    <button onclick="finishWorkoutInstantly()" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 text-slate-950 font-black py-3 rounded-xl text-xs shadow-lg">
-                        ⚡ [簡報 Demo 專用] 快轉完成 3 分鐘並解鎖盲盒！
-                    </button>
-                    <button onclick="switchTab('home')" class="w-full bg-slate-800 text-slate-400 py-2 rounded-xl text-xs font-bold">
-                        暫停並返回首頁
-                    </button>
-                </div>
-
-                <!-- 🎁 完課多巴胺結算與盲盒彈窗 (Modal) -->
-                <div id="reward-modal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 p-5 flex flex-col items-center justify-center">
-                    <div class="bg-white text-slate-800 w-full rounded-3xl p-5 shadow-2xl border-4 border-amber-400 text-center space-y-3">
-                        <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">🎉 3分鐘微任務達標！</span>
-                        <h3 class="font-black text-base text-slate-900">多巴胺驚喜盲盒已掉落</h3>
-
-                        <!-- 尚未開箱狀態 -->
-                        <div id="box-unopened" onclick="openBlindBox()" class="cursor-pointer bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-5 my-2 hover:bg-amber-100 transition">
-                            <div class="text-6xl animate-box">🎁</div>
-                            <p class="text-xs font-black text-amber-700 mt-2">👆 點擊寶箱立即開獎！</p>
-                        </div>
-
-                        <!-- 開箱後獎勵內容 -->
-                        <div id="box-opened" class="hidden bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 text-left space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="font-black text-amber-600 text-sm">🪙 獲得 +30 W幣</span>
-                                <span class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">連勝7天 x1.5加成!</span>
-                            </div>
-                            <div class="text-xs font-bold text-indigo-700">👑 稀有稱號：【辦公室生存大師】</div>
-                            <div class="text-xs text-slate-700 font-medium">🎧 解鎖配件：Avatar 潮流耳機</div>
-                            <div class="text-[11px] text-emerald-700 font-bold pt-1 border-t border-amber-200/60">
-                                ✓ 已同步推進「行銷部摸魚防衛隊」連坐進度！
-                            </div>
-                        </div>
-
-                        <!-- 彈窗底部 CTA -->
-                        <div class="space-y-2 pt-1">
-                            <button onclick="goToShareCard()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-2.5 rounded-xl text-xs shadow-md">
-                                📸 一鍵生成 IG / Threads 炫耀卡 (+5 W幣)
-                            </button>
-                            <button onclick="switchTab('squad')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">
-                                查看小隊連坐進度 ▸
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 【Tab 3: 揪團連坐與社交炫耀卡】 -->
-            <div id="tab-squad" class="hidden p-4 space-y-3.5">
-                <!-- 連坐小隊卡片 -->
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-rose-200">
-                    <div class="flex justify-between items-center">
-                        <span class="font-black text-slate-800 text-xs">🔥 行銷部摸魚防衛隊 (<span id="squad-progress">3/4</span>)</span>
-                        <span id="squad-status-badge" class="bg-rose-100 text-rose-600 text-[10px] font-black px-2 py-0.5 rounded-full">連坐危機 ⏳剩3小時</span>
-                    </div>
-                    <p id="squad-desc" class="text-[11px] text-slate-500 mt-1">⚠️ 只要 1 人未達標，全隊今日 <b class="text-rose-600">+200 W幣大禮包</b> 將全數歸零！</p>
-
-                    <!-- 4位隊友狀態格 -->
-                    <div class="grid grid-cols-4 gap-2 my-3 text-center text-xs">
-                        <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200">
-                            <div class="text-xl">👧</div>
-                            <div class="font-black text-emerald-700 text-[11px] mt-1">姿婷 ✓</div>
-                        </div>
-                        <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200">
-                            <div class="text-xl">👦</div>
-                            <div class="font-black text-emerald-700 text-[11px] mt-1">阿凱 ✓</div>
-                        </div>
-                        <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200">
-                            <div class="text-xl">👩</div>
-                            <div class="font-black text-emerald-700 text-[11px] mt-1">小芸 ✓</div>
-                        </div>
-                        <div id="teammate-box" class="bg-rose-50 p-2 rounded-xl border-2 border-rose-300 animate-pulse">
-                            <div id="teammate-emoji" class="text-xl">😪</div>
-                            <div id="teammate-name" class="font-black text-rose-600 text-[11px] mt-1">宇軒 ✗</div>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-1.5">
-                        <button id="nudge-btn" onclick="nudgeTeammate()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black py-2 rounded-xl text-xs shadow transition active:scale-95">
-                            💥 一鍵傳送「迷因警報」轟炸宇軒！
-                        </button>
-                        <button onclick="simulateTeammateDone()" title="Demo模擬隊友完課" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-2.5 py-2 rounded-xl text-[10px]">
-                            ⚡模擬宇軒完課
-                        </button>
-                    </div>
-                </div>
-
-                <!-- IG / Threads 炫耀卡預覽器 -->
-                <div class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white p-4 rounded-2xl shadow-lg space-y-3">
-                    <div class="flex justify-between items-center">
-                        <span class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">✨ IG / Threads 專屬炫耀卡</span>
-                        <span class="text-[10px] text-amber-300 font-bold">#Welltivity3分鐘救星</span>
-                    </div>
-
-                    <div class="flex items-center gap-3 bg-white/10 p-3 rounded-xl border border-white/15">
-                        <div class="text-4xl">🧘🏻‍♀️🎧</div>
-                        <div>
-                            <div class="text-[10px] text-purple-200">今日解鎖稀有稱號</div>
-                            <div class="font-black text-sm text-amber-300">【辦公室生存大師 Lv.5】</div>
-                            <div class="text-[10px] text-emerald-300 mt-0.5">✓ 擊退 15:00 肩頸石化｜連勝 7 天 🔥</div>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between items-center bg-black/30 px-3 py-2 rounded-xl text-xs">
-                        <span class="text-[11px] text-slate-200">📲 朋友掃碼入隊領 50 W幣</span>
-                        <button onclick="shareToSocial()" class="bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black px-3 py-1 rounded-lg text-[11px] shadow">
-                            分享至限動 (+5 W) ▸
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 【Tab 4: AI 拍美食算熱量 (喬山既有亮點整合)】 -->
-            <div id="tab-ai" class="hidden p-4 space-y-3.5">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center space-y-3">
-                    <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2.5 py-1 rounded-full">📸 Welltivity AI 視覺辨識引擎</span>
-                    <h3 class="font-black text-slate-800 text-sm">拍下你的手搖飲或外食，AI 秒算熱量</h3>
-                    
-                    <div class="h-40 bg-slate-100 rounded-2xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center relative overflow-hidden">
-                        <div class="text-5xl mb-2">🧋</div>
-                        <div class="text-xs font-bold text-slate-600">已對焦：大杯半糖珍珠奶茶</div>
-                        <div class="text-[10px] text-emerald-600 font-bold mt-1">🤖 AI 辨識信心度 98.5%</div>
-                    </div>
-
-                    <button onclick="analyzeFood()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-2.5 rounded-xl text-xs shadow">
-                        🔍 立即進行 AI 卡路里分析與抵銷建議
-                    </button>
-
-                    <div id="food-result" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-left space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <span class="font-black text-slate-800 text-xs">🔥 預估熱量：550 kcal</span>
-                            <span class="text-[10px] bg-rose-100 text-rose-600 font-bold px-2 py-0.5 rounded">精緻糖分偏高</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600">💡 <b>AI 微健康處方：</b>餐後執行 2 組「3分鐘站立核心微運動」即可加速血糖代謝，還能領 +20 W幣折抵下一杯無糖純茶！</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 【Tab 5: W幣跨界生態系商城】 -->
-            <div id="tab-mall" class="hidden p-4 space-y-3.5">
-                <!-- 南山人壽外溢保單連動 -->
-                <div class="bg-gradient-to-r from-teal-700 to-emerald-600 text-white p-3.5 rounded-2xl shadow-md">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="font-black">🛡️ 南山人壽外溢保單連動</span>
-                        <span id="insurance-badge" class="bg-amber-300 text-slate-900 font-black px-2 py-0.5 rounded-full text-[10px]">已達標 85%</span>
-                    </div>
-                    <p class="text-[11px] text-teal-100 mt-1">本月再完成 2 次微運動，即享次年保費 <b>5% 自動折抵</b>！</p>
-                    <div class="w-full bg-teal-950/40 h-2 rounded-full mt-2 overflow-hidden">
-                        <div id="insurance-bar" class="bg-amber-300 h-full w-[85%] transition-all duration-500"></div>
-                    </div>
-                </div>
-
-                <!-- 兌換商品列表 -->
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center px-1">
-                        <span class="font-black text-slate-700 text-xs">🧋 汗水換手搖・喬山生態系專區</span>
-                        <span class="text-[10px] text-slate-400">點擊立即核銷</span>
-                    </div>
-
-                    <!-- 商品 1 -->
-                    <div class="bg-white p-3 rounded-xl border-2 border-emerald-500 shadow-sm flex justify-between items-center">
-                        <div>
-                            <div class="font-black text-slate-800 text-xs">🍵 手搖飲無糖純茶 $10 折價券</div>
-                            <div class="text-[10px] text-slate-500">50嵐 / 得正 / 迷客夏 門市通用</div>
-                        </div>
-                        <button onclick="redeemItem('手搖飲無糖純茶 $10 折價券', 100)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3 py-1.5 rounded-lg text-[11px] shadow">
-                            100 W 兌換
-                        </button>
-                    </div>
-
-                    <!-- 商品 2 -->
-                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center">
-                        <div>
-                            <div class="font-bold text-slate-800 text-xs">🥗 超商舒肥雞胸肉 $15 折價券</div>
-                            <div class="text-[10px] text-slate-500">全家 / 7-11 增肌減脂輕食專區</div>
-                        </div>
-                        <button onclick="redeemItem('超商舒肥雞胸肉 $15 折價券', 150)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">
-                            150 W 兌換
-                        </button>
-                    </div>
-
-                    <!-- 商品 3 -->
-                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center">
-                        <div>
-                            <div class="font-bold text-slate-800 text-xs">📺 凱擘大寬頻・居家體感互動包</div>
-                            <div class="text-[10px] text-slate-500">喬山 × 凱擘智慧家庭雙人派對課程</div>
-                        </div>
-                        <button onclick="redeemItem('凱擘大寬頻・居家體感互動包', 300)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">
-                            300 W 兌換
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 動態 POS 核銷條碼區 -->
-                <div id="barcode-card" class="bg-white p-3 rounded-2xl border-2 border-dashed border-slate-300 text-center space-y-1">
-                    <div id="barcode-title" class="text-[11px] font-black text-emerald-700">✓ 已生成手搖飲折抵條碼（門市 POS 直接刷）</div>
-                    <div class="font-mono text-base tracking-[0.25em] font-black bg-slate-100 py-2 rounded-lg text-slate-800 select-all">
-                        ||| |||| || ||||| |||
-                    </div>
-                    <div id="barcode-code" class="text-[10px] text-slate-400">核銷序號：WT-2026-88392｜單次動態防偽</div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- ================= 底部導覽列 (Bottom Navigation) ================= -->
-        <div class="bg-slate-900 text-white px-3 py-2 flex justify-around items-center text-[11px] z-20">
-            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-emerald-400 font-bold">
-                <span class="text-base">🏠</span>
-                <span>首頁</span>
-            </button>
-            <button onclick="switchTab('squad')" id="nav-squad" class="flex flex-col items-center text-slate-400 hover:text-white">
-                <span class="text-base">🤝</span>
-                <span>連坐小隊</span>
-            </button>
-            <button onclick="switchTab('ai')" class="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md transform -translate-y-1">
-                <span>📸</span>
-                <span>AI拍美食</span>
-            </button>
-            <button onclick="switchTab('mall')" id="nav-mall" class="flex flex-col items-center text-slate-400 hover:text-white">
-                <span class="text-base">🛍️</span>
-                <span>W幣商城</span>
-            </button>
-        </div>
+    <div class="ml-auto flex items-center gap-2 text-sm">
+      <div class="hidden sm:flex items-center gap-1 bg-orange-50 text-orange-600 border border-orange-200 px-3 py-1.5 rounded-full font-black text-xs">🔥 <span id="streak-count">7</span> 天</div>
+      <div class="flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-full font-black text-xs">🪙 <span id="w-coins">450</span> W</div>
+      <button onclick="openCart()" class="relative w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200" aria-label="購物車">🛒<span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center"></span></button>
+      <button onclick="openSettings()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200" aria-label="設定">⚙️</button>
+      <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
+        <span class="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center">👧</span>
+        <div class="leading-tight"><div class="text-xs font-black">林姿婷 <span id="user-lv" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded ml-1">Lv.5</span></div><div id="user-title" class="text-[11px] text-slate-500"></div></div>
+      </div>
     </div>
-    <!-- ================= 手機外框結束 ================= -->
+  </div>
+  <nav class="border-t border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm font-bold text-slate-600 overflow-x-auto no-scrollbar">
+      <button data-nav="home" onclick="switchTab('home')" class="py-3 border-b-2 border-transparent whitespace-nowrap">🏠 首頁</button>
+      <button data-nav="ai" onclick="switchTab('ai')" class="py-3 border-b-2 border-transparent whitespace-nowrap">📸 AI 拍美食</button>
+      <button data-nav="squad" onclick="switchTab('squad')" class="py-3 border-b-2 border-transparent whitespace-nowrap">🤝 連坐小隊</button>
+      <button data-nav="mall" onclick="switchTab('mall')" class="py-3 border-b-2 border-transparent whitespace-nowrap">🛍️ W幣商城</button>
+      <button data-nav="wallet" onclick="switchTab('wallet')" class="py-3 border-b-2 border-transparent whitespace-nowrap">🎫 我的票夾</button>
+    </div>
+  </nav>
+</header>
 
-    <script>
-        let coins = 450;
-        let timerInterval = null;
-        let secondsLeft = 15;
-        let boxOpened = false;
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite" class="hidden fixed top-24 right-4 z-[90] bg-slate-900 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-2xl border border-emerald-500/40 max-w-sm"><span id="toast-msg"></span></div>
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').innerText = msg;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 2800);
-        }
+<main class="max-w-7xl mx-auto px-4 py-6 min-h-[70vh]">
 
-        function updateCoins(delta) {
-            coins += delta;
-            document.getElementById('w-coins').innerText = coins;
-        }
+<!-- ================= 首頁 ================= -->
+<section id="tab-home" class="space-y-8">
+  <div id="alert-banner" class="bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3"><span class="text-2xl animate-bounce">⌚</span>
+      <div><div id="alert-title" class="font-black text-rose-700 text-sm"></div><div class="text-xs text-rose-600">穿戴裝置連動（示意）・隊友正在等你達標</div></div></div>
+    <button onclick="startTask('desk')" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-sm px-4 py-2 rounded-xl shrink-0">立即解救</button>
+  </div>
 
-        function switchTab(tabName) {
-            ['home', 'player', 'squad', 'ai', 'mall'].forEach(t => {
-                document.getElementById('tab-' + t).classList.add('hidden');
-            });
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
+  <!-- Hero -->
+  <div class="grid lg:grid-cols-3 gap-5">
+    <div class="lg:col-span-2 rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-8 md:p-10 relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 text-[14rem] opacity-15 select-none">🧘🏻‍♀️</div>
+      <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full">NEW・AI 相機動作辨識</span>
+      <h1 class="text-3xl md:text-5xl font-black leading-tight mt-4">3 分鐘微運動<br>汗水換手搖飲</h1>
+      <p class="mt-3 text-emerald-50 max-w-md text-sm md:text-base">免換裝、坐著就能做。開啟相機，AI 自動計算動作次數，完成就能開盲盒、賺 W幣、兌換好物。</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button onclick="startTask(recommendedId())" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-6 py-3 rounded-xl shadow-lg">立即開始 3 分鐘 ▸</button>
+        <button onclick="switchTab('mall')" class="bg-white/15 hover:bg-white/25 border border-white/30 font-bold px-6 py-3 rounded-xl">逛逛 W幣商城</button>
+      </div>
+    </div>
+    <div class="card p-5 text-center flex flex-col">
+      <div class="flex justify-between items-center"><span id="avatar-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full"></span><span class="text-[11px] text-indigo-600 font-bold">點角色互動 💬</span></div>
+      <div onclick="pokeAvatar()" class="cursor-pointer py-4 select-none active:scale-95 transition"><div id="avatar-emoji" class="text-7xl transition-all"></div></div>
+      <p id="avatar-speech" class="font-black text-sm min-h-[2.5rem]">「肩頸快石化啦！動 3 分鐘幫我解封印～」</p>
+      <div id="gear-line" class="text-[11px] text-slate-500 mt-1"></div>
+      <div class="mt-auto pt-4 text-left">
+        <div class="flex justify-between text-xs font-bold mb-1"><span class="text-emerald-700">⚡ 今日多巴胺活力值</span><span id="vitality-text" class="text-emerald-600"></span></div>
+        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div id="vitality-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width:80%"></div></div>
+      </div>
+    </div>
+  </div>
 
-            // 更新導覽列高亮
-            ['home', 'squad', 'mall'].forEach(n => {
-                const el = document.getElementById('nav-' + n);
-                if (el) el.className = (n === tabName) ? 'flex flex-col items-center text-emerald-400 font-bold' : 'flex flex-col items-center text-slate-400 hover:text-white';
-            });
+  <!-- 賣點 -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+    <div class="card p-4 flex items-center gap-3"><span class="text-2xl">👔</span><div><b>免換裝</b><div class="text-xs text-slate-500">辦公桌、通勤都能做</div></div></div>
+    <div class="card p-4 flex items-center gap-3"><span class="text-2xl">🤖</span><div><b>真的 AI 辨識</b><div class="text-xs text-slate-500">相機即時計算次數</div></div></div>
+    <div class="card p-4 flex items-center gap-3"><span class="text-2xl">🎁</span><div><b>驚喜盲盒</b><div class="text-xs text-slate-500">連勝 7 天 ×1.5 加成</div></div></div>
+    <div class="card p-4 flex items-center gap-3"><span class="text-2xl">🔒</span><div><b>本機運算</b><div class="text-xs text-slate-500">影像不上傳</div></div></div>
+  </div>
 
-            if (tabName !== 'player' && timerInterval) {
-                clearInterval(timerInterval);
-            }
-        }
+  <!-- 任務 -->
+  <div>
+    <div class="flex items-end justify-between mb-3"><h2 class="text-xl font-black">⚡ 24H 黃金干預微任務</h2><span class="text-xs text-slate-500">依目前時間自動推薦</span></div>
+    <div id="task-list" class="grid md:grid-cols-3 gap-4"></div>
+  </div>
 
-        function pokeAvatar() {
-            const speeches = [
-                "「動一下只要 3 分鐘，不用換運動服喔！」",
-                "「再完成 1 次任務就能抽盲盒換手搖飲！」",
-                "「行銷部小隊還差宇軒還沒動，快去轟炸他～」"
-            ];
-            document.getElementById('avatar-speech').innerText = speeches[Math.floor(Math.random() * speeches.length)];
-        }
+  <!-- 熱銷 -->
+  <div>
+    <div class="flex items-end justify-between mb-3"><h2 class="text-xl font-black">🔥 W幣熱銷好物</h2><button onclick="switchTab('mall')" class="text-sm text-emerald-600 font-bold">查看全部 ▸</button></div>
+    <div id="hot-list" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </div>
 
-        function startWorkout() {
-            switchTab('player');
-            document.getElementById('reward-modal').classList.add('hidden');
-            secondsLeft = 15;
-            document.getElementById('timer-display').innerText = "00:15";
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                secondsLeft--;
-                document.getElementById('timer-display').innerText = "00:" + (secondsLeft < 10 ? "0" + secondsLeft : secondsLeft);
-                if (secondsLeft <= 0) {
-                    clearInterval(timerInterval);
-                    finishWorkoutInstantly();
-                }
-            }, 1000);
-        }
+  <!-- 小隊橫幅 -->
+  <div class="rounded-3xl bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div><div class="text-xs bg-white/20 inline-block px-3 py-1 rounded-full font-bold">🤝 連坐小隊</div>
+      <h3 class="text-2xl font-black mt-2">揪同事一起動，全員達標領 +200 W</h3>
+      <p class="text-sm text-purple-200 mt-1">目前「行銷部摸魚防衛隊」進度 <b id="home-squad" class="text-amber-300"></b></p></div>
+    <button onclick="switchTab('squad')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-6 py-3 rounded-xl shrink-0">查看小隊 ▸</button>
+  </div>
+</section>
 
-        function finishWorkoutInstantly() {
-            if (timerInterval) clearInterval(timerInterval);
-            document.getElementById('timer-display').innerText = "00:00";
-            document.getElementById('reward-modal').classList.remove('hidden');
-            document.getElementById('box-unopened').classList.remove('hidden');
-            document.getElementById('box-opened').classList.add('hidden');
-            boxOpened = false;
-        }
+<!-- ================= 動作跟練 ================= -->
+<section id="tab-player" class="hidden space-y-4">
+  <div class="text-xs text-slate-500"><button onclick="switchTab('home')" class="hover:underline">首頁</button> / <span>微任務課程</span></div>
 
-        function openBlindBox() {
-            if (boxOpened) return;
-            boxOpened = true;
-            document.getElementById('box-unopened').classList.add('hidden');
-            document.getElementById('box-opened').classList.remove('hidden');
+  <!-- 商品詳情式介紹 -->
+  <div id="player-intro" class="card p-6 md:p-8 grid md:grid-cols-2 gap-8">
+    <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 flex items-center justify-center min-h-[260px]"><div id="intro-icon" class="text-9xl"></div></div>
+    <div class="space-y-4">
+      <span class="bg-emerald-100 text-emerald-700 text-xs font-black px-3 py-1 rounded-full">3 分鐘微任務・+15 W</span>
+      <h2 id="intro-title" class="text-2xl md:text-3xl font-black"></h2>
+      <p id="intro-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+      <ol id="intro-steps" class="text-sm space-y-1.5 bg-slate-50 rounded-xl p-4"></ol>
+      <div class="flex flex-wrap gap-3">
+        <button id="btn-start-ai" onclick="beginAI()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-xl shadow">📷 開啟相機・AI 動作辨識</button>
+        <button onclick="beginGuided()" class="bg-slate-100 hover:bg-slate-200 font-bold px-6 py-3 rounded-xl text-sm">🎧 手動引導模式（不開相機）</button>
+      </div>
+      <p class="text-xs text-slate-400">🔒 影像只在你的裝置本機運算。請在安全情況下進行，不適請立即停止。</p>
+    </div>
+  </div>
 
-            // 增加 W 幣與更新首頁狀態
-            updateCoins(30);
-            document.getElementById('user-title').innerText = "👑 辦公室生存大師";
-            document.getElementById('avatar-emoji').innerText = "🧘🏻‍♀️🎧";
-            document.getElementById('avatar-emoji').classList.remove('grayscale-[40%]');
-            document.getElementById('avatar-badge').innerText = "狀態：肩頸封印解除 ✨";
-            document.getElementById('avatar-badge').className = "bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full";
-            document.getElementById('vitality-bar').style.width = "100%";
-            document.getElementById('vitality-text').innerText = "100% (今日活力滿載！)";
-            document.getElementById('insurance-bar').style.width = "95%";
-            document.getElementById('insurance-badge').innerText = "已達標 95%";
-            showToast("🎉 開箱成功！獲得 +30 W幣 與【辦公室生存大師】稱號");
-        }
+  <!-- 進行中 -->
+  <div id="player-run" class="hidden grid lg:grid-cols-3 gap-5">
+    <div class="lg:col-span-2 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="bg-emerald-500 text-slate-950 font-black px-4 py-1.5 rounded-full text-sm">⏱️ <span id="timer-display"></span></div>
+        <div id="ai-pill" class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-bold">🤖 骨架偵測：<span id="ai-status">準備中</span></div>
+      </div>
+      <div id="cam-wrap" class="relative w-full bg-black rounded-2xl overflow-hidden" style="aspect-ratio:4/3;max-height:70vh">
+        <div class="mirror absolute inset-0"><video id="cam-video" playsinline muted class="w-full h-full"></video><canvas id="cam-canvas" class="absolute inset-0 w-full h-full"></canvas></div>
+        <div id="move-name" class="absolute top-3 left-3 bg-black/60 px-3 py-1 rounded-full text-sm font-black text-emerald-300"></div>
+        <div class="absolute top-3 right-3 bg-black/60 px-4 py-1 rounded-full text-lg font-black text-amber-300"><span id="rep-count">0/0</span></div>
+        <div class="absolute bottom-3 left-3 right-3 bg-black/60 rounded-xl px-4 py-2 text-center"><p id="coach-tip" class="text-sm font-black text-emerald-300"></p><p id="hint" class="text-xs text-slate-300 h-4"></p></div>
+        <div id="cam-msg" class="hidden absolute inset-0 bg-slate-950/85 flex items-center justify-center text-center text-white text-sm p-8 leading-relaxed"></div>
+      </div>
+      <div id="guided-wrap" class="hidden bg-gradient-to-b from-slate-800 to-slate-950 text-white rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-2 min-h-[380px]">
+        <div id="g-icon" class="text-8xl animate-bounce"></div><div id="g-name" class="font-black text-emerald-300 text-xl"></div><div id="g-tip" class="text-sm text-slate-300"></div>
+      </div>
+    </div>
+    <aside class="card p-5 space-y-4 h-fit lg:sticky lg:top-40">
+      <h3 class="font-black">課程進度</h3>
+      <div id="step-list" class="space-y-2"></div>
+      <div id="seg" class="flex gap-1.5"></div>
+      <button onclick="finishSession(true)" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">⚡ [Demo] 快轉完成並解鎖盲盒</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="beginGuided()" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl text-xs font-bold">改用手動引導</button>
+        <button onclick="switchTab('home')" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl text-xs font-bold">暫停並返回</button>
+      </div>
+    </aside>
+  </div>
+</section>
 
-        function goToShareCard() {
-            switchTab('squad');
-            showToast("✨ 已為您套用最新 Avatar 與稱號炫耀卡！");
-        }
+<!-- ================= 連坐小隊 ================= -->
+<section id="tab-squad" class="hidden grid lg:grid-cols-2 gap-6">
+  <div class="card p-6 space-y-4 border-2 border-rose-200">
+    <div class="flex justify-between items-center"><h2 class="font-black text-lg">🔥 行銷部摸魚防衛隊 (<span id="squad-progress">2/4</span>)</h2><span id="squad-status-badge" class="text-xs font-black px-3 py-1 rounded-full"></span></div>
+    <p id="squad-desc" class="text-sm text-slate-600"></p>
+    <div id="squad-grid" class="grid grid-cols-4 gap-3 text-center"></div>
+    <div class="flex gap-2">
+      <button id="nudge-btn" onclick="nudgeTeammate()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black py-3 rounded-xl text-sm active:scale-95 transition"></button>
+      <button id="sim-btn" onclick="simulateTeammateDone()" class="bg-slate-100 hover:bg-slate-200 font-bold px-4 rounded-xl text-xs">⚡Demo：模擬宇軒完課</button>
+    </div>
+    <p class="text-xs text-slate-400">※ 隊友資料為示意（尚未串接後端）。正式版建議加入「請假卡／互助補簽」降低社交壓力。</p>
+  </div>
+  <div class="rounded-2xl bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white p-6 space-y-4">
+    <div class="flex justify-between items-center"><span class="text-xs bg-white/20 px-3 py-1 rounded-full font-bold">✨ IG / Threads 專屬炫耀卡</span><span class="text-xs text-amber-300 font-bold">#Welltivity3分鐘救星</span></div>
+    <div class="flex items-center gap-4 bg-white/10 p-5 rounded-2xl border border-white/15">
+      <div id="card-avatar" class="text-6xl"></div>
+      <div><div class="text-xs text-purple-200">目前稱號</div><div id="card-title" class="font-black text-xl text-amber-300"></div><div id="card-sub" class="text-xs text-emerald-300 mt-1"></div></div>
+    </div>
+    <button onclick="shareCard()" class="w-full bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black py-3 rounded-xl shadow">📲 生成圖片並分享 (+5 W) ▸</button>
+    <p class="text-xs text-purple-200">手機支援系統分享；桌機會自動下載 1080×1920 圖片。</p>
+  </div>
+</section>
 
-        function nudgeTeammate() {
-            showToast("💥 已向「宇軒」發送 3 張連坐危機迷因圖通知！");
-            const btn = document.getElementById('nudge-btn');
-            btn.innerText = "✓ 已傳送迷因轟炸 (等待宇軒回應...)";
-            btn.className = "flex-1 bg-slate-700 text-white font-bold py-2 rounded-xl text-xs";
-        }
+<!-- ================= AI 拍美食 ================= -->
+<section id="tab-ai" class="hidden grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-5">
+    <div class="card p-6 space-y-4">
+      <div class="flex justify-between items-center"><span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">📸 AI 食物辨識</span><span id="engine-badge" class="text-xs font-bold text-slate-500"></span></div>
+      <h2 class="font-black text-xl">拍下手搖飲或餐點，AI 協助估算熱量</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <label class="bg-slate-900 hover:bg-slate-800 text-white font-black py-3 rounded-xl text-sm text-center cursor-pointer">📷 拍照<input type="file" accept="image/*" capture="environment" class="hidden" onchange="onFoodFile(this)"></label>
+        <label class="bg-slate-100 hover:bg-slate-200 font-black py-3 rounded-xl text-sm text-center cursor-pointer">🖼️ 上傳圖片<input type="file" accept="image/*" class="hidden" onchange="onFoodFile(this)"></label>
+        <button onclick="openFoodCam()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl text-sm">🎥 即時相機</button>
+      </div>
+      <div id="food-preview" class="hidden"><img id="food-img" alt="食物照片" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200"></div>
+      <div id="food-status" class="text-sm text-slate-500">尚未選擇照片。也可以直接從下方資料庫挑選食物。</div>
+      <div id="food-sugg" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="card p-6 space-y-3">
+      <h3 class="font-black">🔎 食物資料庫（點擊加入）</h3>
+      <input id="food-search" oninput="renderFoodList()" placeholder="搜尋：珍珠奶茶、滷肉飯、雞排…" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+      <div id="food-list" class="flex flex-wrap gap-2"></div>
+      <p class="text-xs text-slate-400">熱量為一般份量的估算值，僅供參考，不構成醫療或營養建議。</p>
+    </div>
+  </div>
+  <aside class="space-y-5 lg:sticky lg:top-40 h-fit">
+    <div class="card p-5 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-black">🍽️ 這一餐</h3><span id="meal-source" class="text-xs text-slate-400"></span></div>
+      <div id="meal-items" class="space-y-2"></div>
+      <div id="meal-summary" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2"></div>
+      <div id="meal-actions" class="hidden grid grid-cols-2 gap-2">
+        <button onclick="logMeal()" class="bg-slate-900 text-white font-black py-2.5 rounded-xl text-xs">📝 加入今日紀錄</button>
+        <button onclick="startTask('desk',{bonus:'meal'})" class="bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">🚶 餐後 3 分鐘 (+20 W)</button>
+      </div>
+    </div>
+    <div class="card p-5 space-y-2">
+      <div class="flex justify-between"><h3 class="font-black">📒 今日飲食紀錄</h3><span id="log-total" class="text-sm font-black text-emerald-700"></span></div>
+      <div id="log-list" class="text-xs text-slate-600 space-y-1"></div>
+    </div>
+  </aside>
+</section>
 
-        function simulateTeammateDone() {
-            document.getElementById('teammate-box').className = "bg-emerald-50 p-2 rounded-xl border border-emerald-200";
-            document.getElementById('teammate-emoji').innerText = "😎";
-            document.getElementById('teammate-name').innerText = "宇軒 ✓";
-            document.getElementById('teammate-name').className = "font-black text-emerald-700 text-[11px] mt-1";
-            document.getElementById('squad-progress').innerText = "4/4";
-            document.getElementById('squad-status-badge').innerText = "🎉 全隊達標！";
-            document.getElementById('squad-status-badge').className = "bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-full";
-            document.getElementById('squad-desc').innerHTML = "✅ 全隊今日皆完成 3 分鐘微任務，已發放 <b class='text-emerald-600'>+200 W幣小隊大禮包</b>！";
-            updateCoins(200);
-            showToast("🎊 宇軒剛完成了 3 分鐘伸展！全隊獲得 +200 W幣！");
-        }
+<!-- ================= W幣商城 ================= -->
+<section id="tab-mall" class="hidden space-y-5">
+  <div class="rounded-3xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div><div class="text-xs bg-white/20 inline-block px-3 py-1 rounded-full font-bold">🛡️ 保險外溢福利（概念示意）</div>
+      <h2 class="text-2xl font-black mt-2">汗水換手搖・生態系專區</h2>
+      <p id="insurance-text" class="text-sm text-teal-100 mt-1"></p></div>
+    <div class="md:w-72"><div class="flex justify-between text-xs font-bold mb-1"><span>本月進度</span><span id="insurance-badge"></span></div>
+      <div class="w-full bg-teal-950/40 h-2.5 rounded-full overflow-hidden"><div id="insurance-bar" class="bg-amber-300 h-full transition-all duration-500" style="width:0"></div></div></div>
+  </div>
+  <div class="grid lg:grid-cols-4 gap-6">
+    <aside class="card p-5 space-y-5 h-fit">
+      <div><h3 class="font-black text-sm mb-2">商品分類</h3><div id="cat-list" class="flex flex-wrap lg:flex-col gap-2"></div></div>
+      <div><h3 class="font-black text-sm mb-2">排序</h3>
+        <select id="mall-sort" onchange="mallSort=this.value;renderMall()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+          <option value="def">推薦排序</option><option value="asc">W幣：低到高</option><option value="desc">W幣：高到低</option><option value="can">我兌換得起</option></select></div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">※ 品牌與商品僅為概念示意，非正式合作；條碼為示意圖，不具實際核銷效力。</p>
+    </aside>
+    <div class="lg:col-span-3">
+      <div class="flex items-center justify-between mb-3"><span id="mall-count" class="text-sm text-slate-500"></span><span id="mall-q" class="text-sm"></span></div>
+      <div id="mall-list" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+</section>
 
-        function shareToSocial() {
-            updateCoins(5);
-            showToast("📸 已分享至 IG 限動與 Threads！獲得 +5 W幣獎勵！");
-        }
+<!-- ================= 票夾 ================= -->
+<section id="tab-wallet" class="hidden grid lg:grid-cols-3 gap-6">
+  <div class="card p-6 text-center space-y-3 h-fit">
+    <h2 class="font-black text-lg">🎫 最新票券</h2>
+    <div id="barcode-title" class="text-sm font-black text-slate-500"></div>
+    <div id="barcode-svg"></div>
+    <div id="barcode-code" class="text-xs text-slate-400"></div>
+  </div>
+  <div class="lg:col-span-2 card p-6">
+    <h2 class="font-black text-lg mb-3">票夾紀錄</h2>
+    <div id="coupon-history" class="divide-y divide-slate-100 text-sm"></div>
+  </div>
+</section>
+</main>
 
-        function analyzeFood() {
-            document.getElementById('food-result').classList.remove('hidden');
-            showToast("🤖 AI 辨識完成！已生成專屬 3 分鐘抵銷處方");
-        }
+<footer class="bg-slate-900 text-slate-400 text-xs mt-10">
+  <div class="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6">
+    <div><div class="text-white font-black text-base mb-2">Welltivity</div>3 分鐘多巴胺微健康生態系・互動 MVP 原型。</div>
+    <div class="leading-relaxed">熱量與運動消耗為估算值，不構成醫療或營養建議。運動請量力而為，不適請立即停止。</div>
+    <div class="leading-relaxed">頁面中的品牌、商品、保險福利、隊友資料皆為概念示意，非正式合作。</div>
+  </div>
+</footer>
 
-        function redeemItem(name, cost) {
-            if (coins < cost) {
-                showToast("⚠️ W幣餘額不足喔！快去做 3 分鐘微運動賺取～");
-                return;
-            }
-            updateCoins(-cost);
-            document.getElementById('barcode-title').innerText = "✓ 已生成【" + name + "】核銷條碼";
-            document.getElementById('barcode-code').innerText = "核銷序號：WT-" + Math.floor(100000 + Math.random() * 900000) + "｜門市 POS 直接刷";
-            showToast("🛍️ 兌換成功！已扣除 " + cost + " W幣並更新下方條碼");
-        }
+<!-- ===== 購物車抽屜 ===== -->
+<div id="cart-mask" onclick="closeCart()" class="hidden fixed inset-0 bg-black/50 z-[60]"></div>
+<aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-[70] translate-x-full flex flex-col shadow-2xl">
+  <div class="p-5 border-b flex items-center justify-between"><h3 class="font-black text-lg">🛒 兌換購物車</h3><button onclick="closeCart()" class="text-2xl text-slate-400" aria-label="關閉">✕</button></div>
+  <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+  <div class="p-5 border-t space-y-3 bg-slate-50">
+    <div class="flex justify-between text-sm"><span>目前餘額</span><b id="cart-bal"></b></div>
+    <div class="flex justify-between text-lg font-black"><span>合計</span><span id="cart-total" class="text-amber-600"></span></div>
+    <button id="checkout-btn" onclick="checkout()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl">確認兌換</button>
+  </div>
+</aside>
 
-        function resetDemo() {
-            location.reload();
-        }
-    </script>
+<!-- ===== 盲盒 Modal ===== -->
+<div id="reward-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[80] p-5 flex items-center justify-center">
+  <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border-4 border-amber-400 text-center space-y-3">
+    <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">🎉 3分鐘微任務達標！</span>
+    <h3 class="font-black text-xl">多巴胺驚喜盲盒已掉落</h3>
+    <div class="text-sm font-bold text-emerald-700">✓ 任務完成 +15 W</div>
+    <div id="box-unopened" onclick="openBlindBox()" class="cursor-pointer bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl p-6 hover:bg-amber-100 transition">
+      <div class="text-7xl animate-box">🎁</div><p class="text-sm font-black text-amber-700 mt-2">👆 點擊寶箱立即開獎！</p></div>
+    <div id="box-result" class="hidden bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 text-left space-y-1.5 pop"></div>
+    <div class="space-y-2 pt-1">
+      <button onclick="shareCard()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-3 rounded-xl text-sm">📸 一鍵生成炫耀卡 (+5 W)</button>
+      <button onclick="closeReward('squad')" class="w-full bg-slate-100 hover:bg-slate-200 font-bold py-2.5 rounded-xl text-sm">查看小隊連坐進度 ▸</button>
+      <button onclick="closeReward('home')" class="text-slate-400 text-sm py-1">回首頁</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 未達標 Modal ===== -->
+<div id="retry-modal" class="hidden fixed inset-0 bg-slate-950/85 z-[80] p-5 flex items-center justify-center">
+  <div class="bg-white rounded-3xl p-6 text-center space-y-3 w-full max-w-sm">
+    <div class="text-5xl">💪</div>
+    <h3 class="font-black text-lg">差一點點！完成度 <span id="retry-pct">0%</span></h3>
+    <p class="text-sm text-slate-500">需要完成度 50% 以上才能解鎖盲盒。確認頭部與雙肩都在畫面內、光線充足，再試一次吧。</p>
+    <button onclick="retryTask()" class="w-full bg-emerald-600 text-white font-black py-2.5 rounded-xl text-sm">🔁 再挑戰一次</button>
+    <button onclick="beginGuided()" class="w-full bg-slate-100 font-bold py-2.5 rounded-xl text-sm">改用手動引導模式</button>
+    <button onclick="closeRetry()" class="text-slate-400 text-sm">回首頁</button>
+  </div>
+</div>
+
+<!-- ===== 食物即時相機 ===== -->
+<div id="foodcam-modal" class="hidden fixed inset-0 bg-black z-[80] flex flex-col">
+  <video id="food-video" playsinline muted class="flex-1 w-full object-contain min-h-0"></video>
+  <div class="p-5 flex items-center justify-around">
+    <button onclick="closeFoodCam()" class="text-white font-bold px-4 py-2">取消</button>
+    <button onclick="snapFood()" aria-label="拍攝" class="w-16 h-16 rounded-full bg-white border-4 border-slate-400 active:scale-90 transition"></button>
+    <span class="w-14"></span>
+  </div>
+</div>
+
+<!-- ===== 設定 ===== -->
+<div id="settings-modal" class="hidden fixed inset-0 bg-slate-950/80 z-[80] p-5 flex items-center justify-center">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-md space-y-3">
+    <h3 class="font-black text-lg">⚙️ 設定</h3>
+    <label class="text-xs font-bold text-slate-600">Gemini API Key（選填，啟用高精度雲端食物辨識）</label>
+    <input id="set-key" type="password" autocomplete="off" placeholder="AIza..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <label class="text-xs font-bold text-slate-600">模型名稱</label>
+    <input id="set-model" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <p class="text-[11px] text-slate-400 leading-relaxed">金鑰只存在你這台裝置的瀏覽器（localStorage），照片會直接送往 Google API 辨識。請勿使用高額度金鑰，也不要把金鑰寫進公開程式碼。</p>
+    <label class="flex items-center gap-2 text-sm font-bold"><input id="set-sound" type="checkbox"> 動作計數音效與震動</label>
+    <div class="flex gap-2"><button onclick="saveSettings()" class="flex-1 bg-slate-900 text-white font-black py-2.5 rounded-xl text-sm">儲存</button><button onclick="closeSettings()" class="flex-1 bg-slate-100 font-bold py-2.5 rounded-xl text-sm">取消</button></div>
+    <button onclick="resetDemo()" class="w-full text-rose-500 text-xs font-bold">🗑️ 清除所有本機資料並重置</button>
+  </div>
+</div>
+
+<script>
+/* ======================= 工具 ======================= */
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const yesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toLocaleDateString('sv-SE'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+const loaded = {};
+function loadScript(src) {
+  return loaded[src] || (loaded[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => { delete loaded[src]; rej(new Error('載入失敗：' + src)); };
+    document.head.appendChild(s);
+  }));
+}
+const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+const PD_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js';
+const MN_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js';
+async function ensureTF() {
+  await loadScript(TF_URL);
+  if (!ensureTF.ready) { try { await tf.setBackend('webgl'); } catch (e) { await tf.setBackend('cpu'); } await tf.ready(); ensureTF.ready = true; }
+}
+
+/* ======================= 狀態 ======================= */
+const KEY = 'welltivity_web_v1';
+function defaults() {
+  return { coins: 450, streak: 7, lastDoneDate: yesterdayStr(), xp: 0, monthDone: 17, date: todayStr(),
+    tasks: { commute: false, desk: false, night: false }, flags: {}, title: '亞健康職場新鮮人', gear: [], coupons: [], foodLog: [], cart: [],
+    settings: { geminiKey: '', geminiModel: 'gemini-2.5-flash', sound: true } };
+}
+function load() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const d = defaults(); if (!s) return d;
+  s = { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) } };
+  if (s.date !== todayStr()) { s.date = todayStr(); s.tasks = { commute: false, desk: false, night: false }; s.flags = {}; }
+  return s;
+}
+let S = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ======================= 任務定義 ======================= */
+const AI_MOVES = [
+  { id: 'raise', icon: '🙆🏻‍♀️', name: '雙手上舉伸展', tip: '雙手向上舉過頭頂，再放回桌面', target: 6, seconds: 60 },
+  { id: 'tilt',  icon: '🧏🏻‍♀️', name: '頸部左右側傾', tip: '頭慢慢往左、再往右側傾，耳朵靠近肩膀', target: 8, seconds: 60 },
+  { id: 'shrug', icon: '🤷🏻‍♀️', name: '聳肩放鬆', tip: '肩膀用力聳向耳朵，再慢慢放下', target: 8, seconds: 60 }
+];
+const TASKS = {
+  commute: { id: 'commute', icon: '🚇', time: '08:30', title: '捷運站立核心微收緊', sub: '通勤中・3 分鐘', mode: 'guided', bg: 'from-sky-100 to-indigo-100',
+    desc: '通勤時不方便開相機，使用引導模式。請抓好扶手、確保安全。',
+    steps: [{ icon: '🧍', name: '站姿收腹', tip: '站穩握好扶手，吐氣時輕輕收緊腹部，停留 5 秒', seconds: 60 },
+      { icon: '🦶', name: '踮腳尖', tip: '抓穩扶手，慢慢踮起腳尖再放下', seconds: 60 },
+      { icon: '🫁', name: '深呼吸放鬆', tip: '4 秒吸氣、6 秒吐氣，放鬆肩頸', seconds: 60 }] },
+  desk: { id: 'desk', icon: '💻', time: '15:00', title: '辦公桌肩頸解封印', sub: '免換裝・坐姿靜音・領驚喜盲盒', mode: 'ai', bg: 'from-emerald-100 to-teal-100',
+    desc: '開啟相機後，AI 會即時偵測骨架並自動計算動作次數。請讓頭部與雙肩完整入鏡。', steps: AI_MOVES },
+  night: { id: 'night', icon: '🌙', time: '23:30', title: '5坪套房睡前放鬆伸展', sub: '床上可做・3 分鐘・放鬆身心', mode: 'guided', bg: 'from-violet-100 to-purple-100',
+    desc: '睡前使用引導模式，不需要相機，動作輕緩即可。',
+    steps: [{ icon: '🛏️', name: '躺姿抱膝', tip: '仰躺，雙手抱膝輕輕靠近胸口，自然呼吸', seconds: 60 },
+      { icon: '🌀', name: '躺姿脊椎扭轉', tip: '雙膝併攏慢慢倒向一側，左右各 30 秒', seconds: 60 },
+      { icon: '😌', name: '腹式呼吸', tip: '一手放腹部，吸氣讓肚子鼓起，緩慢吐氣', seconds: 60 }] }
+};
+const TITLES = ['辦公室生存大師', '肩頸解封者', '午後續命王', '多巴胺收藏家'];
+const GEARS = ['Avatar 潮流耳機', '能量水壺', '護頸圍巾', '運動髮帶'];
+
+/* ======================= Toast / 金幣 / 音效 ======================= */
+let toastTimer = null;
+function showToast(msg) { $('toast-msg').textContent = msg; $('toast').classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3000); }
+function updateCoins(d) { S.coins += d; save(); renderHeader(); $('w-coins').classList.add('pop'); setTimeout(() => $('w-coins').classList.remove('pop'), 400); }
+let AC = null;
+function initAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function beep(f = 880, d = 0.09) {
+  if (!S.settings.sound) return; if (navigator.vibrate) navigator.vibrate(40); if (!AC) return;
+  try { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.value = 0.08; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {}
+}
+
+/* ======================= 導覽 ======================= */
+const PAGES = ['home', 'player', 'squad', 'ai', 'mall', 'wallet'];
+function switchTab(name) {
+  PAGES.forEach(t => $('tab-' + t).classList.add('hidden'));
+  $('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('nav-on', b.dataset.nav === name));
+  if (name !== 'player') stopSession();
+  closeFoodCam(); closeCart();
+  window.scrollTo({ top: 0 });
+  render();
+}
+function doSearch() { mallQ = $('g-search').value.trim(); mallCat = '全部'; switchTab('mall'); }
+
+/* ======================= 渲染 ======================= */
+function recommendedId() { const h = new Date().getHours(); return h < 11 ? 'commute' : (h < 21 ? 'desk' : 'night'); }
+const doneCount = () => Object.values(S.tasks).filter(Boolean).length;
+function squadMates() {
+  return [{ n: '姿婷', e: '👧', d: !!S.tasks.desk }, { n: '阿凱', e: '👦', d: true }, { n: '小芸', e: '👩', d: true },
+    { n: '宇軒', e: S.flags.yuxuan ? '😎' : '😪', d: !!S.flags.yuxuan }];
+}
+const squadCount = () => squadMates().filter(m => m.d).length;
+
+const MALL = [
+  { name: '手搖飲無糖純茶 $10 折價券', icon: '🍵', sub: '手搖飲門市通用（示意）', cost: 100, cat: '飲品', hot: 1 },
+  { name: '蛋白飲品 $20 折價券', icon: '🥛', sub: '超商乳清飲品（示意）', cost: 180, cat: '飲品' },
+  { name: '超商舒肥雞胸肉 $15 折價券', icon: '🥗', sub: '超商輕食專區（示意）', cost: 150, cat: '輕食', hot: 1 },
+  { name: '輕食沙拉 $30 折價券', icon: '🥙', sub: '輕食店通用（示意）', cost: 200, cat: '輕食' },
+  { name: '居家體感互動包', icon: '📺', sub: '智慧家庭雙人派對課程（示意）', cost: 300, cat: '居家運動', hot: 1 },
+  { name: '睡眠音樂 1 個月體驗', icon: '🎧', sub: '助眠音樂訂閱（示意）', cost: 120, cat: '居家運動' },
+  { name: '健身房單次體驗券', icon: '🏋️', sub: '合作場館通用（示意）', cost: 250, cat: '運動用品', hot: 1 },
+  { name: '瑜珈墊 $100 折價券', icon: '🧘', sub: '運動用品通路（示意）', cost: 500, cat: '運動用品' }
+];
+let mallCat = '全部', mallSort = 'def', mallQ = '';
+
+function renderHeader() {
+  $('w-coins').textContent = S.coins; $('streak-count').textContent = S.streak;
+  $('user-lv').textContent = 'Lv.' + (5 + Math.floor(S.xp / 3));
+  $('user-title').textContent = (S.tasks.desk ? '👑 ' : '') + S.title;
+  const n = S.cart.reduce((a, c) => a + c.q, 0);
+  $('cart-badge').textContent = n; $('cart-badge').classList.toggle('hidden', !n);
+}
+function productCard(m, i) {
+  const can = S.coins >= m.cost;
+  return `<div class="card card-hover overflow-hidden flex flex-col">
+    <div class="h-32 bg-gradient-to-br from-amber-50 to-orange-100 flex items-center justify-center text-6xl relative">${m.icon}${m.hot ? '<span class="absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">熱銷</span>' : ''}</div>
+    <div class="p-4 flex-1 flex flex-col gap-1">
+      <div class="text-[11px] text-slate-400">${m.cat}</div>
+      <div class="font-black text-sm leading-snug">${m.name}</div>
+      <div class="text-xs text-slate-500">${m.sub}</div>
+      <div class="mt-auto pt-3 flex items-center justify-between"><span class="font-black text-amber-600 text-lg">🪙 ${m.cost}<span class="text-xs"> W</span></span>
+        ${can ? '' : '<span class="text-[10px] text-rose-500 font-bold">W幣不足</span>'}</div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="addCart(${i})" class="bg-slate-100 hover:bg-slate-200 font-bold py-2 rounded-lg text-xs">加入購物車</button>
+        <button onclick="redeemNow(${i})" class="${can ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-400'} text-white font-black py-2 rounded-lg text-xs">立即兌換</button>
+      </div></div></div>`;
+}
+function taskCard(t) {
+  const rec = t.id === recommendedId(), done = S.tasks[t.id];
+  return `<div class="card card-hover overflow-hidden flex flex-col ${done ? 'opacity-70' : ''}">
+    <div class="h-36 bg-gradient-to-br ${t.bg} flex items-center justify-center text-7xl relative">${t.icon}
+      ${rec && !done ? '<span class="absolute top-3 left-3 bg-amber-400 text-slate-900 text-[11px] font-black px-2.5 py-0.5 rounded-full">現在推薦</span>' : ''}
+      <span class="absolute top-3 right-3 bg-white/80 text-[11px] font-black px-2.5 py-0.5 rounded-full">${t.mode === 'ai' ? '📷 AI 辨識' : '🎧 引導'}</span></div>
+    <div class="p-4 flex-1 flex flex-col gap-1">
+      <div class="text-xs text-slate-400">${t.time}</div>
+      <div class="font-black ${done ? 'line-through' : ''}">${t.title}</div>
+      <div class="text-xs text-slate-500">${t.sub}</div>
+      <div class="mt-auto pt-3 flex items-center justify-between">
+        <span class="font-black text-amber-600">+15 W</span>
+        ${done ? '<span class="bg-emerald-100 text-emerald-700 font-black text-xs px-3 py-1.5 rounded-lg">✓ 已完成</span>'
+          : `<button onclick="startTask('${t.id}')" class="${rec ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'} font-black text-sm px-4 py-2 rounded-xl">開始 ▸</button>`}</div></div></div>`;
+}
+function renderHome() {
+  $('task-list').innerHTML = Object.values(TASKS).map(taskCard).join('');
+  $('hot-list').innerHTML = MALL.map((m, i) => m.hot ? productCard(m, i) : '').join('');
+  const now = new Date();
+  $('alert-banner').classList.toggle('hidden', !!S.tasks.desk);
+  $('alert-title').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 辦公室久坐警報！`;
+  const done = !!S.tasks.desk;
+  $('avatar-emoji').textContent = done ? '🧘🏻‍♀️🎧' : '🧘🏻‍♀️';
+  $('avatar-emoji').style.filter = done ? 'none' : 'grayscale(40%)';
+  $('avatar-badge').textContent = done ? '狀態：肩頸封印解除 ✨' : '狀態：肩頸石化中 🪨';
+  $('avatar-badge').className = 'text-[11px] font-bold px-2.5 py-1 rounded-full ' + (done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700');
+  $('gear-line').textContent = S.gear.length ? '已解鎖配件：' + S.gear.join('、') : '';
+  const v = Math.min(100, 60 + 20 * doneCount());
+  $('vitality-bar').style.width = v + '%';
+  $('vitality-text').textContent = v >= 100 ? '100%（今日活力滿載！）' : `${v}%（再完成 1 次微任務解鎖盲盒）`;
+  $('home-squad').textContent = squadCount() + '/4';
+}
+function renderSquad() {
+  const n = squadCount(), all = n === 4;
+  $('squad-progress').textContent = n + '/4';
+  $('squad-grid').innerHTML = squadMates().map(m => m.d
+    ? `<div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200"><div class="text-3xl">${m.e}</div><div class="font-black text-emerald-700 text-sm mt-1">${m.n} ✓</div></div>`
+    : `<div class="bg-rose-50 p-3 rounded-xl border-2 border-rose-300 animate-pulse"><div class="text-3xl">${m.e}</div><div class="font-black text-rose-600 text-sm mt-1">${m.n} ✗</div></div>`).join('');
+  const b = $('squad-status-badge');
+  b.textContent = all ? '🎉 全隊達標！' : `連坐危機 ⏳剩 ${Math.max(1, 24 - new Date().getHours())} 小時`;
+  b.className = 'text-xs font-black px-3 py-1 rounded-full ' + (all ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600');
+  $('squad-desc').innerHTML = all ? '✅ 全隊今日皆完成 3 分鐘微任務，已發放 <b class="text-emerald-600">+200 W幣小隊大禮包</b>！'
+    : '⚠️ 小隊任務：完成「辦公桌肩頸解封印」。只要 1 人未達標，今日 <b class="text-rose-600">+200 W幣大禮包</b> 就無法領取！';
+  const nb = $('nudge-btn'); nb.disabled = !!S.flags.nudged || !!S.flags.yuxuan;
+  nb.textContent = S.flags.yuxuan ? '✓ 宇軒已完課' : (S.flags.nudged ? '✓ 已傳送迷因轟炸（等待宇軒回應…）' : '💥 傳送「迷因警報」轟炸宇軒！');
+  $('sim-btn').disabled = !!S.flags.yuxuan;
+  $('card-avatar').textContent = S.tasks.desk ? '🧘🏻‍♀️🎧' : '🧘🏻‍♀️';
+  $('card-title').textContent = `【${S.title}】Lv.${5 + Math.floor(S.xp / 3)}`;
+  $('card-sub').textContent = `連勝 ${S.streak} 天 🔥｜今日完成 ${doneCount()} 個微任務`;
+}
+function renderMall() {
+  const pct = Math.min(100, Math.round(S.monthDone / 20 * 100)), remain = Math.max(0, 20 - S.monthDone);
+  $('insurance-bar').style.width = pct + '%'; $('insurance-badge').textContent = pct + '%';
+  $('insurance-text').innerHTML = remain ? `本月再完成 <b>${remain}</b> 次微運動，即可解鎖外溢福利（示意）！` : '本月目標達成！外溢福利已解鎖（示意）。';
+  const cats = ['全部', ...new Set(MALL.map(m => m.cat))];
+  $('cat-list').innerHTML = cats.map(c => `<button onclick="mallCat='${c}';renderMall()" class="border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold ${c === mallCat ? 'chip-on' : 'bg-white hover:bg-slate-50'}">${c}</button>`).join('');
+  let list = MALL.map((m, i) => ({ m, i })).filter(x => (mallCat === '全部' || x.m.cat === mallCat) && (!mallQ || (x.m.name + x.m.sub + x.m.cat).includes(mallQ)));
+  if (mallSort === 'asc') list.sort((a, b) => a.m.cost - b.m.cost);
+  if (mallSort === 'desc') list.sort((a, b) => b.m.cost - a.m.cost);
+  if (mallSort === 'can') list = list.filter(x => S.coins >= x.m.cost);
+  $('mall-count').textContent = `共 ${list.length} 件商品`;
+  $('mall-q').innerHTML = mallQ ? `搜尋：<b>${esc(mallQ)}</b> <button onclick="mallQ='';$('g-search').value='';renderMall()" class="text-rose-500 ml-1">✕ 清除</button>` : '';
+  $('mall-list').innerHTML = list.length ? list.map(x => productCard(x.m, x.i)).join('') : '<div class="col-span-full text-center text-slate-400 py-16">找不到符合的商品</div>';
+}
+function renderWallet() {
+  const last = S.coupons[0];
+  if (last) { $('barcode-title').textContent = `✓ 【${last.name}】`; $('barcode-title').className = 'text-sm font-black text-emerald-700'; $('barcode-svg').innerHTML = barcodeSVG(last.code); $('barcode-code').textContent = `序號：${last.code}｜示意條碼`; }
+  else { $('barcode-title').textContent = '尚未兌換任何票券'; $('barcode-svg').innerHTML = ''; $('barcode-code').textContent = ''; }
+  $('coupon-history').innerHTML = S.coupons.length ? S.coupons.map(c => `<div class="py-2.5 flex justify-between gap-3"><span>🎫 ${esc(c.name)}</span><span class="text-slate-400 text-xs">${esc(c.code)}</span></div>`).join('') : '<div class="text-slate-400 py-8 text-center">票夾是空的，去商城逛逛吧</div>';
+}
+function render() { renderHeader(); renderHome(); renderSquad(); renderMall(); renderWallet(); renderCart(); renderFoodSide(); }
+
+function barcodeSVG(code) {
+  let seed = 0; for (const ch of code) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  let x = 0, bars = '';
+  for (let i = 0; i < 46; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; const w = 1 + (seed >>> 28) % 3; if (i % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="50" fill="#0f172a"/>`; x += w; }
+  return `<svg viewBox="0 0 ${x} 50" preserveAspectRatio="none" class="w-full h-16 bg-slate-50 rounded">${bars}</svg>`;
+}
+function pokeAvatar() {
+  $('avatar-speech').textContent = pick(['「動一下只要 3 分鐘，不用換運動服喔！」', '「再完成 1 次任務就能抽盲盒換手搖飲！」',
+    S.flags.yuxuan ? '「宇軒也完課啦，全隊太強了！」' : '「行銷部小隊還差宇軒，快去轟炸他～」', `「你已經連續 ${S.streak} 天了，別斷掉！」`]);
+}
+
+/* ======================= 購物車 / 兌換 ======================= */
+function openCart() { renderCart(); $('cart-mask').classList.remove('hidden'); $('cart-drawer').classList.remove('translate-x-full'); }
+function closeCart() { $('cart-mask').classList.add('hidden'); $('cart-drawer').classList.add('translate-x-full'); }
+function addCart(i) { const c = S.cart.find(x => x.i === i); if (c) c.q++; else S.cart.push({ i, q: 1 }); save(); renderHeader(); showToast(`🛒 已加入：${MALL[i].name}`); }
+function cartQty(i, d) { const c = S.cart.find(x => x.i === i); if (!c) return; c.q += d; if (c.q <= 0) S.cart = S.cart.filter(x => x.i !== i); save(); renderCart(); renderHeader(); }
+const cartTotal = () => S.cart.reduce((a, c) => a + MALL[c.i].cost * c.q, 0);
+function renderCart() {
+  $('cart-items').innerHTML = S.cart.length ? S.cart.map(c => { const m = MALL[c.i]; return `<div class="flex gap-3 items-center border border-slate-200 rounded-xl p-3">
+    <div class="w-14 h-14 rounded-lg bg-amber-50 flex items-center justify-center text-3xl">${m.icon}</div>
+    <div class="flex-1"><div class="text-sm font-black leading-snug">${m.name}</div><div class="text-xs text-amber-600 font-bold">🪙 ${m.cost} W</div></div>
+    <div class="flex items-center gap-2"><button onclick="cartQty(${c.i},-1)" class="w-7 h-7 rounded-full bg-slate-100 font-black" aria-label="減少">−</button><b>${c.q}</b><button onclick="cartQty(${c.i},1)" class="w-7 h-7 rounded-full bg-slate-100 font-black" aria-label="增加">+</button></div></div>`; }).join('')
+    : '<div class="text-center text-slate-400 py-16">購物車是空的<br><button onclick="switchTab(\'mall\')" class="text-emerald-600 font-bold mt-2">去商城逛逛 ▸</button></div>';
+  const t = cartTotal();
+  $('cart-total').textContent = '🪙 ' + t + ' W'; $('cart-bal').textContent = '🪙 ' + S.coins + ' W';
+  $('checkout-btn').disabled = !S.cart.length;
+  $('checkout-btn').textContent = S.coins < t ? 'W幣不足，去賺更多' : '確認兌換';
+}
+function issueCoupon(m) { S.coupons.unshift({ name: m.name, code: `WT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`, time: Date.now() }); }
+function checkout() {
+  const t = cartTotal(); if (!S.cart.length) return;
+  if (S.coins < t) { showToast('⚠️ W幣餘額不足，快去做 3 分鐘微運動賺取！'); return; }
+  S.cart.forEach(c => { for (let k = 0; k < c.q; k++) issueCoupon(MALL[c.i]); });
+  S.cart = []; updateCoins(-t); save(); closeCart(); showToast(`🛍️ 兌換成功！已扣除 ${t} W幣，票券已放入票夾`); switchTab('wallet');
+}
+function redeemNow(i) {
+  const m = MALL[i]; if (S.coins < m.cost) { showToast('⚠️ W幣餘額不足，快去做 3 分鐘微運動賺取！'); return; }
+  updateCoins(-m.cost); issueCoupon(m); save(); render(); showToast(`🛍️ 兌換成功！已扣除 ${m.cost} W幣，可至「我的票夾」查看`);
+}
+
+/* ======================= 任務流程 ======================= */
+let session = null, boxOpened = false;
+const P = { detector: null, stream: null, raf: 0, running: false, idx: 0, reps: [], phase: 'init', side: 0, base: null, calib: [], ema: {}, lastRep: 0, stageStart: 0, stageSec: 60, timer: 0 };
+
+function startTask(id, opts = {}) {
+  const t = TASKS[id];
+  if (S.tasks[id] && !opts.bonus) { showToast('✓ 這個任務今天已完成，明天再來！'); return; }
+  stopSession();
+  session = { task: t, bonus: opts.bonus || null, mode: null, moves: null };
+  $('intro-icon').textContent = t.icon; $('intro-title').textContent = t.title; $('intro-desc').textContent = t.desc;
+  $('intro-steps').innerHTML = t.steps.map((s, i) => `<li>${i + 1}. ${s.icon} <b>${s.name}</b>${s.target ? `（目標 ${s.target} 次）` : ''}</li>`).join('');
+  $('btn-start-ai').classList.toggle('hidden', t.mode !== 'ai');
+  $('player-intro').classList.remove('hidden'); $('player-run').classList.add('hidden');
+  switchTab('player');
+}
+function enterRun() {
+  $('player-intro').classList.add('hidden'); $('player-run').classList.remove('hidden');
+  const ai = session.mode === 'ai';
+  $('cam-wrap').classList.toggle('hidden', !ai); $('guided-wrap').classList.toggle('hidden', ai); $('ai-pill').classList.toggle('hidden', !ai);
+}
+function setCamMsg(html) { const m = $('cam-msg'); m.innerHTML = html; m.classList.toggle('hidden', !html); }
+function setStatus(t, type) { const el = $('ai-status'); el.textContent = t; el.className = type === 'ok' ? 'text-emerald-600 font-black' : type === 'warn' ? 'text-amber-600 font-black' : 'text-slate-500'; }
+const setHint = t => { $('hint').textContent = t || ''; };
+
+async function ensureDetector() {
+  if (P.detector) return;
+  await ensureTF(); await loadScript(PD_URL);
+  P.detector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING });
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomedia');
+  P.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false });
+  const v = $('cam-video'); v.srcObject = P.stream; await v.play();
+  if (!v.videoWidth) await new Promise(r => v.onloadedmetadata = r);
+  const c = $('cam-canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  $('cam-wrap').style.aspectRatio = v.videoWidth / v.videoHeight;
+}
+function camErrorText(e) {
+  if (!window.isSecureContext) return '相機需要 HTTPS 環境，請使用 https:// 開啟網頁。';
+  if (e && e.name === 'NotAllowedError') return '相機權限被拒絕，請在瀏覽器網址列允許使用相機後重試。';
+  if (e && e.name === 'NotFoundError') return '找不到相機裝置。';
+  return '無法啟動 AI 或相機：' + (e && e.message ? e.message : '未知錯誤');
+}
+async function beginAI() {
+  initAudio(); session.mode = 'ai'; session.moves = AI_MOVES.map(m => ({ ...m })); P.reps = [];
+  enterRun(); setStatus('載入中'); setCamMsg('⏳ 正在載入 AI 模型與相機…<br>首次約需數秒，請允許相機權限');
+  try { await ensureDetector(); await startCamera(); }
+  catch (e) { console.error(e); stopSession(); setStatus('無法啟動', 'warn'); setCamMsg(esc(camErrorText(e)) + '<br><br>你可以按右側「改用手動引導」繼續任務。'); renderStage(); return; }
+  setCamMsg(''); startStage(0); P.running = true; poseLoop();
+}
+function beginGuided() {
+  if (!session) return; initAudio(); stopSession();
+  session.mode = 'guided'; session.moves = session.task.steps.map(s => ({ ...s, seconds: s.seconds || 60 })); P.reps = [];
+  $('retry-modal').classList.add('hidden'); enterRun(); startStage(0);
+}
+function retryTask() { $('retry-modal').classList.add('hidden'); const b = session.bonus, id = session.task.id; startTask(id, { bonus: b }); beginAI(); }
+function closeRetry() { $('retry-modal').classList.add('hidden'); switchTab('home'); }
+
+function startStage(i) {
+  P.idx = i; P.reps[i] = 0; P.phase = 'init'; P.side = 0; P.base = null; P.calib = []; P.ema = {};
+  P.stageStart = performance.now(); P.stageSec = session.moves[i].seconds || 60;
+  renderStage(); clearInterval(P.timer); P.timer = setInterval(tickTimer, 250); tickTimer();
+}
+function renderStage() {
+  if (!session || !session.moves) return;
+  const m = session.moves[P.idx];
+  $('move-name').textContent = `${P.idx + 1}/${session.moves.length} ${m.name}`; $('coach-tip').textContent = m.tip;
+  $('g-icon').textContent = m.icon; $('g-name').textContent = `${P.idx + 1}/${session.moves.length} ${m.name}`; $('g-tip').textContent = m.tip;
+  $('rep-count').textContent = `0/${m.target || '-'}`;
+  $('seg').innerHTML = session.moves.map((_, i) => `<div class="h-1.5 flex-1 rounded-full ${i < P.idx ? 'bg-emerald-500' : i === P.idx ? 'bg-amber-400' : 'bg-slate-200'}"></div>`).join('');
+  renderSteps(); setHint('');
+}
+function renderSteps() {
+  $('step-list').innerHTML = session.moves.map((m, i) => {
+    const cur = i === P.idx, done = i < P.idx;
+    return `<div class="flex items-center gap-3 p-3 rounded-xl border ${cur ? 'border-amber-400 bg-amber-50' : done ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200'}">
+      <span class="text-2xl">${m.icon}</span><div class="flex-1"><div class="text-sm font-black">${m.name}</div><div class="text-[11px] text-slate-500">${m.target ? `${P.reps[i] || 0}/${m.target} 次` : '跟著引導動作'}</div></div>
+      <span class="text-sm">${done ? '✅' : cur ? '▶️' : ''}</span></div>`; }).join('');
+}
+function tickTimer() {
+  const left = Math.max(0, Math.ceil(P.stageSec - (performance.now() - P.stageStart) / 1000));
+  $('timer-display').textContent = `第${P.idx + 1}式 ${mmss(left)}`;
+  if (left <= 0) nextStage();
+}
+function nextStage() {
+  beep(660, 0.15);
+  if (P.idx + 1 >= session.moves.length) { finishSession(); return; }
+  startStage(P.idx + 1); showToast(`➡️ 進入第 ${P.idx + 1} 式：${session.moves[P.idx].name}`);
+}
+function stopSession() {
+  clearInterval(P.timer); P.running = false; cancelAnimationFrame(P.raf);
+  if (P.stream) { P.stream.getTracks().forEach(t => t.stop()); P.stream = null; }
+  const v = $('cam-video'); if (v) v.srcObject = null;
+}
+function finishSession(force = false) {
+  if (!session) return;
+  if (!session.moves) session.mode = 'guided';
+  let ok = true, pct = 100;
+  if (session.mode === 'ai' && !force) {
+    const got = P.reps.reduce((a, b) => a + (b || 0), 0), tgt = session.moves.reduce((a, m) => a + m.target, 0);
+    pct = Math.round(got / tgt * 100); ok = pct >= 50;
+  }
+  stopSession();
+  if (!ok) { $('retry-pct').textContent = pct + '%'; $('retry-modal').classList.remove('hidden'); return; }
+  completeSession();
+}
+function completeSession() {
+  if (session.bonus) {
+    if (session.bonus === 'meal' && !S.flags.mealBonus) { S.flags.mealBonus = true; updateCoins(20); showToast('🚶 餐後微運動完成！獲得 +20 W幣'); }
+    else showToast('✓ 練習完成！今日餐後獎勵已領取');
+    switchTab('ai'); return;
+  }
+  const id = session.task.id; S.tasks[id] = true;
+  if (S.lastDoneDate !== todayStr()) { S.streak = S.lastDoneDate === yesterdayStr() ? S.streak + 1 : 1; S.lastDoneDate = todayStr(); }
+  S.xp++; S.monthDone++; save(); updateCoins(15); checkTeamBonus(); render();
+  boxOpened = false; $('box-unopened').classList.remove('hidden'); $('box-result').classList.add('hidden');
+  $('reward-modal').classList.remove('hidden'); beep(1040, 0.2);
+}
+function openBlindBox() {
+  if (boxOpened) return; boxOpened = true;
+  const mult = S.streak >= 7 ? 1.5 : 1, coins = Math.round(pick([20, 30, 40]) * mult), title = pick(TITLES), gear = pick(GEARS);
+  S.title = title; if (!S.gear.includes(gear)) S.gear.push(gear);
+  updateCoins(coins); save(); render();
+  $('box-unopened').classList.add('hidden'); $('box-result').classList.remove('hidden');
+  $('box-result').innerHTML = `<div class="flex items-center justify-between"><span class="font-black text-amber-600">🪙 獲得 +${coins} W幣</span>${mult > 1 ? `<span class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">連勝${S.streak}天 ×1.5</span>` : ''}</div>
+    <div class="text-sm font-bold text-indigo-700">👑 稀有稱號：【${title}】</div><div class="text-sm text-slate-700">🎧 解鎖配件：${gear}</div>
+    ${session.task.id === 'desk' ? `<div class="text-xs text-emerald-700 font-bold pt-1 border-t border-amber-200/60">✓ 已同步推進「行銷部摸魚防衛隊」連坐進度（${squadCount()}/4）</div>` : ''}`;
+  showToast(`🎉 開箱成功！獲得 +${coins} W幣 與【${title}】稱號`); beep(1200, 0.2);
+}
+function closeReward(tab) { $('reward-modal').classList.add('hidden'); switchTab(tab); }
+
+/* ======================= 姿態偵測 ======================= */
+const EDGES = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]];
+function drawPose(kp) {
+  const c = $('cam-canvas'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (!kp) return;
+  x.lineWidth = Math.max(3, c.width / 160); x.strokeStyle = 'rgba(52,211,153,.9)';
+  EDGES.forEach(([a, b]) => { if (kp[a].score > .3 && kp[b].score > .3) { x.beginPath(); x.moveTo(kp[a].x, kp[a].y); x.lineTo(kp[b].x, kp[b].y); x.stroke(); } });
+  x.fillStyle = '#fbbf24'; kp.forEach(k => { if (k.score > .3) { x.beginPath(); x.arc(k.x, k.y, x.lineWidth * 1.3, 0, 7); x.fill(); } });
+}
+async function poseLoop() {
+  if (!P.running) return;
+  const v = $('cam-video');
+  if (v.readyState >= 2 && P.detector) {
+    try {
+      const poses = await P.detector.estimatePoses(v, { maxPoses: 1 });
+      if (!P.running) return;
+      const kp = poses[0] ? poses[0].keypoints : null; drawPose(kp); analyze(kp);
+    } catch (e) { console.warn(e); }
+  }
+  P.raf = requestAnimationFrame(poseLoop);
+}
+function analyze(kp) {
+  if (!kp) { setStatus('請讓上半身入鏡', 'warn'); return; }
+  const ok = (i, t = .3) => kp[i] && kp[i].score > t;
+  if (!(ok(5) && ok(6) && ok(0))) { setStatus('請讓頭部與雙肩入鏡', 'warn'); return; }
+  const sw = Math.hypot(kp[5].x - kp[6].x, kp[5].y - kp[6].y);
+  if (sw < $('cam-video').videoWidth * 0.12) { setStatus('請靠近鏡頭一點', 'warn'); return; }
+  setStatus('Perfect!', 'ok');
+  const m = session.moves[P.idx], smy = (kp[5].y + kp[6].y) / 2; let rep = false;
+  if (m.id === 'raise') {
+    const wOk = ok(9, .2) && ok(10, .2);
+    const up = wOk && kp[9].y < kp[0].y - .2 * sw && kp[10].y < kp[0].y - .2 * sw;
+    const down = (!ok(9, .2) || kp[9].y > smy) && (!ok(10, .2) || kp[10].y > smy);
+    if (up) { if (P.phase === 'down') rep = true; P.phase = 'up'; } else if (down) P.phase = 'down';
+    setHint(up ? '很好！慢慢放下' : '雙手舉過頭頂');
+  } else if (m.id === 'tilt' && ok(3, .25) && ok(4, .25)) {
+    let a = Math.atan2(kp[4].y - kp[3].y, kp[4].x - kp[3].x) * 180 / Math.PI;
+    if (a > 90) a -= 180; if (a < -90) a += 180;
+    P.ema.a = P.ema.a == null ? a : P.ema.a * .6 + a * .4; const e = P.ema.a;
+    setHint(`頸部傾斜 ${Math.abs(e).toFixed(0)}°（需超過 14°）`);
+    if (Math.abs(e) < 7) P.side = 0; else if (Math.abs(e) > 14) { const s = e > 0 ? 1 : -1; if (s !== P.side) { P.side = s; rep = true; } }
+  } else if (m.id === 'shrug' && ok(3, .25) && ok(4, .25)) {
+    const r = (smy - (kp[3].y + kp[4].y) / 2) / sw;
+    P.ema.r = P.ema.r == null ? r : P.ema.r * .6 + r * .4;
+    if (P.base == null) { P.calib.push(P.ema.r); setHint('校準中，請自然放鬆肩膀…'); if (P.calib.length >= 20) P.base = P.calib.reduce((a, b) => a + b) / P.calib.length; }
+    else { const e = P.ema.r; setHint('聳肩 → 放下'); if (e < P.base * .8) { if (P.phase !== 'shrug') { P.phase = 'shrug'; rep = true; } } else if (e > P.base * .92) P.phase = 'relax'; }
+  }
+  if (rep) onRep();
+}
+function onRep() {
+  const now = performance.now(); if (now - P.lastRep < 350) return; P.lastRep = now;
+  const m = session.moves[P.idx]; P.reps[P.idx] = (P.reps[P.idx] || 0) + 1;
+  $('rep-count').textContent = `${P.reps[P.idx]}/${m.target}`; $('rep-count').classList.add('pop'); setTimeout(() => $('rep-count').classList.remove('pop'), 350);
+  renderSteps(); beep(880, 0.07);
+  if (P.reps[P.idx] >= m.target) nextStage();
+}
+
+/* ======================= 連坐 & 分享 ======================= */
+function checkTeamBonus() { if (squadCount() === 4 && !S.flags.teamBonus) { S.flags.teamBonus = true; updateCoins(200); showToast('🎊 全隊達標！小隊大禮包 +200 W幣'); } }
+function nudgeTeammate() { if (S.flags.nudged) return; S.flags.nudged = true; save(); renderSquad(); showToast('💥 已向「宇軒」發送 3 張連坐危機迷因圖通知！'); }
+function simulateTeammateDone() { if (S.flags.yuxuan) return; S.flags.yuxuan = true; save(); showToast('🎊 宇軒剛完成了 3 分鐘伸展！'); checkTeamBonus(); render(); }
+async function makeShareCard() {
+  try { await document.fonts.ready; } catch (e) {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 1080, 1920);
+  g.addColorStop(0, '#312e81'); g.addColorStop(.5, '#581c87'); g.addColorStop(1, '#0f172a');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); x.textAlign = 'center'; x.fillStyle = '#fff';
+  const F = 'Noto Sans TC, sans-serif';
+  x.font = `900 64px ${F}`; x.fillText('Welltivity 3分鐘微健康', 540, 240);
+  x.font = `400 40px ${F}`; x.fillStyle = '#c4b5fd'; x.fillText('今日解鎖稱號', 540, 560);
+  x.font = '300px serif'; x.fillStyle = '#fff'; x.fillText(S.tasks.desk ? '🧘🏻‍♀️' : '🧘', 540, 780);
+  x.font = `900 84px ${F}`; x.fillStyle = '#fcd34d'; x.fillText(`【${S.title}】`, 540, 1020);
+  x.font = `700 52px ${F}`; x.fillStyle = '#6ee7b7'; x.fillText(`Lv.${5 + Math.floor(S.xp / 3)}・連勝 ${S.streak} 天 🔥`, 540, 1130);
+  x.font = `500 44px ${F}`; x.fillStyle = '#e2e8f0'; x.fillText(`今日完成 ${doneCount()} 個 3 分鐘微任務`, 540, 1230);
+  x.font = `700 48px ${F}`; x.fillStyle = '#fcd34d'; x.fillText('#Welltivity3分鐘救星', 540, 1700);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function shareCard() {
+  showToast('🖼️ 正在生成炫耀卡…');
+  const blob = await makeShareCard(), file = new File([blob], 'welltivity-card.png', { type: 'image/png' }); let shared = false;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Welltivity', text: '我今天完成了 3 分鐘微健康！#Welltivity3分鐘救星' }); shared = true; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  if (!shared) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'welltivity-card.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+  if (!S.flags.shared) { S.flags.shared = true; updateCoins(5); showToast('📸 炫耀卡已生成！獲得 +5 W幣'); } else showToast('📸 炫耀卡已生成（今日分享獎勵已領取）');
+}
+
+/* ======================= 食物辨識 ======================= */
+const FOODS = [
+  { id: 'pearl', name: '珍珠奶茶(700cc)', icon: '🧋', k0: 380, ks: 270, drink: true }, { id: 'milktea', name: '奶茶(700cc)', icon: '🥤', k0: 250, ks: 200, drink: true },
+  { id: 'fruittea', name: '水果茶(700cc)', icon: '🍹', k0: 90, ks: 210, drink: true }, { id: 'greentea', name: '無糖綠茶/純茶', icon: '🍵', k0: 5, ks: 0 },
+  { id: 'latte', name: '拿鐵咖啡(中)', icon: '☕', k0: 190, ks: 40, drink: true }, { id: 'americano', name: '美式咖啡', icon: '☕', k0: 5, ks: 0 },
+  { id: 'luroufan', name: '滷肉飯(一碗)', icon: '🍚', k0: 480 }, { id: 'chickenbento', name: '雞腿便當', icon: '🍱', k0: 850 }, { id: 'porkbento', name: '排骨便當', icon: '🍱', k0: 900 },
+  { id: 'beefnoodle', name: '牛肉麵', icon: '🍜', k0: 650 }, { id: 'dumpling', name: '水餃(10顆)', icon: '🥟', k0: 450 }, { id: 'xiaolong', name: '小籠包(8顆)', icon: '🥟', k0: 400 },
+  { id: 'danbing', name: '蛋餅', icon: '🌯', k0: 300 }, { id: 'friedchicken', name: '鹽酥雞(一份)', icon: '🍗', k0: 550 }, { id: 'chickencutlet', name: '大雞排', icon: '🍗', k0: 650 },
+  { id: 'friedrice', name: '炒飯', icon: '🍛', k0: 600 }, { id: 'curry', name: '咖哩飯', icon: '🍛', k0: 700 }, { id: 'pasta', name: '義大利麵', icon: '🍝', k0: 650 },
+  { id: 'burger', name: '漢堡', icon: '🍔', k0: 500 }, { id: 'pizza', name: '披薩(1片)', icon: '🍕', k0: 300 }, { id: 'fries', name: '薯條(中)', icon: '🍟', k0: 380 },
+  { id: 'sandwich', name: '三明治/吐司', icon: '🥪', k0: 280 }, { id: 'bread', name: '麵包(1個)', icon: '🍞', k0: 250 }, { id: 'salad', name: '雞胸沙拉', icon: '🥗', k0: 300 },
+  { id: 'chickenbreast', name: '舒肥雞胸(150g)', icon: '🍗', k0: 180 }, { id: 'rice', name: '白飯(1碗)', icon: '🍚', k0: 280 }, { id: 'sushi', name: '壽司(8貫)', icon: '🍣', k0: 350 },
+  { id: 'hotpot', name: '麻辣燙/火鍋', icon: '🍲', k0: 550 }, { id: 'banana', name: '香蕉', icon: '🍌', k0: 90 }, { id: 'apple', name: '蘋果', icon: '🍎', k0: 95 },
+  { id: 'orange', name: '柑橘類', icon: '🍊', k0: 60 }, { id: 'icecream', name: '冰淇淋(1球)', icon: '🍨', k0: 200 }, { id: 'cake', name: '蛋糕(1塊)', icon: '🍰', k0: 350 }
+];
+const IMAGENET_MAP = [
+  [['pizza'], ['pizza']], [['cheeseburger', 'hamburger'], ['burger']], [['hotdog', 'hot dog'], ['sandwich']],
+  [['french loaf', 'bagel', 'pretzel', 'dough'], ['bread', 'sandwich']], [['ice cream', 'ice lolly'], ['icecream']],
+  [['espresso', 'coffee', 'eggnog', 'cup', 'pop bottle', 'water bottle', 'beer glass', 'milk can', 'cocktail shaker', 'pitcher'], ['pearl', 'milktea', 'latte', 'greentea']],
+  [['banana'], ['banana']], [['granny smith', 'pomegranate', 'fig'], ['apple']], [['orange', 'lemon'], ['orange']],
+  [['carbonara', 'spaghetti'], ['pasta']], [['burrito'], ['danbing']],
+  [['soup bowl', 'consomme', 'hot pot', 'ladle', 'wok', 'frying pan', 'dutch oven', 'potpie', 'mixing bowl', 'meat loaf', 'plate'], ['beefnoodle', 'luroufan', 'dumpling', 'friedrice']],
+  [['trifle', 'chocolate sauce', 'cake'], ['cake']], [['mashed potato'], ['fries']],
+  [['guacamole', 'head cabbage', 'broccoli', 'cauliflower', 'cucumber', 'bell pepper'], ['salad']]
+];
+const PORTIONS = [['0.75', '小份'], ['1', '標準'], ['1.3', '大份']];
+const SUGARS = [['0', '無糖'], ['0.3', '微糖'], ['0.5', '半糖'], ['0.7', '少糖'], ['1', '全糖']];
+let meal = { items: [], source: '', note: '' }, mobileModel = null;
+const itemKcal = it => Math.round((it.k0 + it.ks * (it.drink ? it.sugar : 0)) * it.portion);
+const foodById = id => FOODS.find(f => f.id === id);
+const setFoodStatus = t => { $('food-status').innerHTML = t; };
+
+function renderFoodSide() { $('engine-badge').textContent = S.settings.geminiKey ? '☁️ Gemini 雲端模式' : '📱 本機 MobileNet 模式'; renderFoodList(); renderMeal(); renderLog(); }
+function renderFoodList() {
+  const q = ($('food-search').value || '').trim(), list = FOODS.filter(f => !q || f.name.includes(q));
+  $('food-list').innerHTML = list.length ? list.map(f => `<button onclick="addFood('${f.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">${f.icon} ${f.name}</button>`).join('') : '<span class="text-xs text-slate-400">找不到符合的食物</span>';
+}
+function addFood(id) { const f = foodById(id); if (!f) return; meal.items.push({ ...f, portion: 1, sugar: f.drink ? 0.5 : 0 }); if (!meal.source) meal.source = '手動選擇'; renderMeal(); showToast(`已加入：${f.name}`); }
+function updItem(i, k, v) { meal.items[i][k] = parseFloat(v); renderMeal(); }
+function delItem(i) { meal.items.splice(i, 1); renderMeal(); }
+function renderMeal() {
+  $('meal-source').textContent = meal.source;
+  $('meal-items').innerHTML = meal.items.length ? meal.items.map((it, i) => `<div class="border border-slate-200 rounded-xl p-3 space-y-2">
+    <div class="flex justify-between items-center"><span class="font-black text-sm">${it.icon} ${esc(it.name)} <span class="text-[11px] font-medium text-slate-400">${esc(it.note || '')}</span></span>
+    <button onclick="delItem(${i})" aria-label="移除" class="text-slate-400 hover:text-rose-500">✕</button></div>
+    <div class="flex gap-2 items-center">
+      <select onchange="updItem(${i},'portion',this.value)" class="border border-slate-200 rounded-lg text-xs px-2 py-1">${PORTIONS.map(([v, l]) => `<option value="${v}" ${parseFloat(v) === it.portion ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      ${it.drink ? `<select onchange="updItem(${i},'sugar',this.value)" class="border border-slate-200 rounded-lg text-xs px-2 py-1">${SUGARS.map(([v, l]) => `<option value="${v}" ${parseFloat(v) === it.sugar ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
+      <span class="ml-auto font-black text-sm text-amber-600">${itemKcal(it)} kcal</span></div></div>`).join('')
+    : '<div class="text-xs text-slate-400">還沒有項目。拍照辨識，或從資料庫挑選。</div>';
+  const has = meal.items.length > 0, total = meal.items.reduce((a, it) => a + itemKcal(it), 0);
+  $('meal-summary').classList.toggle('hidden', !has); $('meal-actions').classList.toggle('hidden', !has);
+  if (has) {
+    const walk = Math.ceil(total / 5), sweet = meal.items.some(it => it.drink && it.sugar >= 0.7);
+    const lv = total >= 700 ? ['熱量偏高', 'bg-rose-100 text-rose-600'] : total >= 350 ? ['熱量中等', 'bg-amber-100 text-amber-700'] : ['熱量輕盈', 'bg-emerald-100 text-emerald-700'];
+    $('meal-summary').innerHTML = `<div class="flex justify-between items-center"><span class="font-black text-sm">🔥 預估總熱量：${total} kcal</span><span class="text-[11px] font-bold px-2 py-0.5 rounded ${lv[1]}">${lv[0]}</span></div>
+      <p class="text-xs text-slate-600">🚶 約等於快走 <b>${walk}</b> 分鐘（以體重約 60kg 估算）。${sweet ? '含糖飲品糖分偏高，下次可試試少糖或無糖。' : ''}</p>
+      <p class="text-xs text-slate-600">💡 3 分鐘微運動約消耗 10–15 kcal，重點在養成活動習慣：餐後動一動，還能領 +20 W幣。</p>
+      ${meal.note ? `<p class="text-[11px] text-slate-400">AI 備註：${esc(meal.note)}</p>` : ''}`;
+  }
+}
+function logMeal() {
+  if (!meal.items.length) return;
+  const total = meal.items.reduce((a, it) => a + itemKcal(it), 0);
+  S.foodLog.unshift({ date: todayStr(), time: new Date().toTimeString().slice(0, 5), kcal: total, names: meal.items.map(i => i.name).join('、') });
+  S.foodLog = S.foodLog.slice(0, 60); save(); renderLog(); showToast(`📝 已記錄 ${total} kcal`);
+}
+function renderLog() {
+  const t = S.foodLog.filter(l => l.date === todayStr());
+  $('log-total').textContent = t.length ? `合計 ${t.reduce((a, l) => a + l.kcal, 0)} kcal` : '';
+  $('log-list').innerHTML = t.length ? t.map(l => `<div>🕒 ${l.time}｜${esc(l.names)}｜<b>${l.kcal} kcal</b></div>`).join('') : '<div class="text-slate-400">今天還沒有紀錄</div>';
+}
+function onFoodFile(input) { const f = input.files && input.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => processFood(r.result); r.readAsDataURL(f); input.value = ''; }
+function shrinkImage(src, max = 1024) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.85)); }; im.onerror = rej; im.src = src; });
+}
+async function geminiAnalyze(dataUrl) {
+  const { geminiKey, geminiModel } = S.settings;
+  const prompt = '你是營養師助理。請辨識照片中的食物與飲料，以台灣常見份量估算熱量。只回傳 JSON：{"items":[{"name":"繁體中文名稱","portion":"份量描述","kcal":數字,"is_drink":布林}],"note":"一句話提醒"}。若照片不是食物，items 回傳空陣列。';
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } })
+  });
+  if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+  const j = await res.json();
+  const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').replace(/```json|```/g, '').trim();
+  return JSON.parse(txt);
+}
+async function processFood(src) {
+  let small; try { small = await shrinkImage(src, 1024); } catch (e) { showToast('⚠️ 無法讀取這張圖片'); return; }
+  const img = $('food-img'); img.src = small; $('food-preview').classList.remove('hidden'); try { await img.decode(); } catch (e) {}
+  meal = { items: [], source: '', note: '' }; $('food-sugg').innerHTML = ''; renderMeal(); setFoodStatus('🔍 AI 辨識中…');
+  if (S.settings.geminiKey) {
+    try {
+      const r = await geminiAnalyze(small);
+      meal.items = (r.items || []).map(i => ({ name: String(i.name || '未命名'), icon: i.is_drink ? '🥤' : '🍽️', k0: Math.round(+i.kcal) || 0, ks: 0, drink: false, portion: 1, sugar: 0, note: i.portion || '' }));
+      meal.source = '☁️ Gemini 雲端辨識'; meal.note = r.note || '';
+      setFoodStatus(meal.items.length ? `✅ 辨識到 ${meal.items.length} 項食物，可調整份量或移除。` : '😅 沒有偵測到食物，請換個角度再拍，或從資料庫挑選。');
+      renderMeal(); return;
+    } catch (e) { console.warn(e); showToast('⚠️ 雲端辨識失敗，改用本機模型'); }
+  }
+  try {
+    setFoodStatus('⏳ 載入本機 AI 模型（首次需數秒）…');
+    if (!mobileModel) { await ensureTF(); await loadScript(MN_URL); mobileModel = await mobilenet.load({ version: 2, alpha: 1.0 }); }
+    const preds = await mobileModel.classify(img, 5), ids = [];
+    preds.forEach(p => { const n = p.className.toLowerCase(); IMAGENET_MAP.forEach(([kws, fs]) => { if (kws.some(k => n.includes(k))) fs.forEach(f => { if (!ids.includes(f)) ids.push(f); }); }); });
+    const raw = preds.slice(0, 3).map(p => `${esc(p.className.split(',')[0])} ${(p.probability * 100).toFixed(0)}%`).join('、');
+    $('food-sugg').innerHTML = ids.slice(0, 5).map(id => { const f = foodById(id); return `<button onclick="addFood('${id}')" class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1.5 rounded-full">✨ ${f.icon} ${f.name}</button>`; }).join('');
+    if (ids.length) { addFood(ids[0]); meal.source = '📱 本機 MobileNet'; renderMeal(); setFoodStatus(`🤖 AI 看到：${raw}。已先帶入最可能的項目，不對請點上方建議或從資料庫修正。`); }
+    else setFoodStatus(`🤖 AI 看到：${raw}。無法對應到食物資料庫，請手動挑選；或在 ⚙️ 設定填入 Gemini 金鑰，以辨識台灣小吃。`);
+  } catch (e) { console.error(e); setFoodStatus('⚠️ 本機模型載入失敗，請檢查網路後重試，或直接從資料庫挑選。'); }
+}
+let foodStream = null;
+async function openFoodCam() {
+  try {
+    foodStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+    const v = $('food-video'); v.srcObject = foodStream; await v.play(); $('foodcam-modal').classList.remove('hidden');
+  } catch (e) { showToast('⚠️ ' + camErrorText(e)); }
+}
+function closeFoodCam() { if (foodStream) { foodStream.getTracks().forEach(t => t.stop()); foodStream = null; } $('foodcam-modal').classList.add('hidden'); }
+function snapFood() {
+  const v = $('food-video'); if (!v.videoWidth) return;
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const url = c.toDataURL('image/jpeg', 0.9); closeFoodCam(); processFood(url);
+}
+
+/* ======================= 設定 ======================= */
+function openSettings() { $('set-key').value = S.settings.geminiKey; $('set-model').value = S.settings.geminiModel; $('set-sound').checked = !!S.settings.sound; $('settings-modal').classList.remove('hidden'); }
+function closeSettings() { $('settings-modal').classList.add('hidden'); }
+function saveSettings() {
+  S.settings.geminiKey = $('set-key').value.trim(); S.settings.geminiModel = $('set-model').value.trim() || 'gemini-2.5-flash'; S.settings.sound = $('set-sound').checked;
+  save(); closeSettings(); renderFoodSide(); showToast('✓ 設定已儲存');
+}
+function resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+
+/* ======================= 啟動 ======================= */
+window.addEventListener('pagehide', stopSession);
+document.addEventListener('visibilitychange', () => { if (document.hidden && P.running) { stopSession(); showToast('⏸️ 離開頁面，已暫停相機'); switchTab('home'); } });
+switchTab('home');
+</script>
 </body>
 </html>
